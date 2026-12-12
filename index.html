@@ -670,6 +670,7 @@ html.phoneL .side{zoom:1.3}
     <div class="row">
       <button type="button" class="btn" id="mclock"><span class="t">🕒 Сверка часов</span></button>
       <button type="button" class="btn ghost" id="mrefresh"><span class="t">Обновить список</span></button>
+      <button type="button" class="btn ghost" id="mreset"><span class="t">🧹 Начать день заново</span></button>
     </div>
     <div id="minfo"></div>
     <div class="row"><button type="button" class="btn ghost" id="mclose"><span class="t">Закрыть</span></button></div>
@@ -876,6 +877,10 @@ $('menu').addEventListener('click',e=>{
  const ev=e.target.closest('[data-ev]');if(ev){if(ev.dataset.ev!==EV){cfg.e=ev.dataset.ev;LS.set('cfg',cfg);location.reload()}else $('menu').hidden=true;return}
  if(e.target.closest('#mclock')){$('menu').hidden=true;openClock();return}
  if(e.target.closest('#mrefresh')){getList();sync();$('menu').hidden=true;return}
+ if(e.target.closest('#mreset')){
+  if(!confirm('Точно начать день '+day+' ('+EV+') заново?\n\nНа этом телефоне: папка снова 101, отметки «снято» за этот день стираются.\nТаблицу нажатий это не трогает.'))return;
+  try{localStorage.removeItem('pult:st:'+EV+':'+day)}catch(err){}
+  location.reload();return}
 });
 
 function drawEvents(){const ev=LS.get('events',[]);const list=ev.length?ev:[{code:EV,name:(L&&L.name)||EV}];
