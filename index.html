@@ -476,6 +476,11 @@ header.top .upd{overflow:visible!important;text-box:none!important;display:flex!
 }
 @media (orientation:landscape) and (min-width:700px) and (max-height:520px){#who #cwhat{font-size:16px!important}#who .now{row-gap:12px!important}}
 #whybox .wl .t2{text-box:none!important;line-height:1.35!important;padding:1px 0}
+/* список +25 % (12.12): таблица и плашки — там, где есть место (планшет, ПК, планшет боком; не телефон) */
+@media (min-width:700px) and (min-height:521px){
+ #list .tbl{zoom:1.25}
+ #list .sechead .pills{zoom:1.25}
+}
 
 /* копии узких правил для правой колонки */
 @container side (max-width:640px){.lg{font-size:12px}.ap{font-size:11px}.grid3 .ap{font-size:12px}.eb{font-size:10px}.logo{height:22px}.shot{font-size:26px}}
@@ -641,11 +646,11 @@ function ink(t,f){const k=f+'|'+t;if(k in INK)return INK[k];const S=4;CX.setTran
  CX.font=f;CX.textBaseline='alphabetic';CX.fillText(t,5,55);const d=CX.getImageData(0,0,480,320).data;let a=-1,b=-1;
  for(let y=0;y<320;y++){for(let x=0;x<480;x++)if(d[(y*480+x)*4+3]>40){if(a<0)a=y;b=y;break}}return INK[k]=a<0?null:(a+b+1)/2/S-55}
 function inkY(el,t){const s=getComputedStyle(el);const k=ink(t,`${s.fontStyle} ${s.fontWeight} ${s.fontSize} ${s.fontFamily}`);if(k==null)return null;
- const m=document.createElement('span');m.style.cssText='display:inline-block;width:0;height:0';el.insertBefore(m,el.firstChild);const b=m.getBoundingClientRect().bottom;m.remove();return b+k}
+ const m=document.createElement('span');m.style.cssText='display:inline-block;width:0;height:0';el.insertBefore(m,el.firstChild);const b=m.getBoundingClientRect().bottom;m.remove();return b+k*(el.currentCSSZoom||1)}
 function fixAlign(){document.querySelectorAll('.ej').forEach(e=>{const a=e.closest('.cell,.ln,#cname,.li,.wl');if(!a||!e.offsetParent)return;
- const ref=a.querySelector('.t,.t2');const key=(a.id||a.className)+'|'+(ref?Math.round(ref.getBoundingClientRect().height):0)+'|'+getComputedStyle(e).fontSize+'|'+(ref?getComputedStyle(ref).fontSize:'')+'|'+e.textContent;
+ const ref=a.querySelector('.t,.t2');const key=(e.currentCSSZoom||1)+'|'+(a.id||a.className)+'|'+(ref?Math.round(ref.getBoundingClientRect().height):0)+'|'+getComputedStyle(e).fontSize+'|'+(ref?getComputedStyle(ref).fontSize:'')+'|'+e.textContent;
  let v=AL[key];if(v==null){e.style.top='0px';const y=inkY(e,e.textContent);let r;if(ref&&ref.getBoundingClientRect().height<parseFloat(getComputedStyle(ref).fontSize)*1.6)r=inkY(ref,'H');else{const b=(ref||a).getBoundingClientRect();r=(b.top+b.bottom)/2}
-  if(y==null||r==null)return;v=AL[key]=Math.round((r-y)*4)/4}e.style.top=v+'px'})}
+  if(y==null||r==null)return;v=AL[key]=Math.round((r-y)/(e.currentCSSZoom||1)*4)/4}e.style.top=v+'px'})}
 let _fa=0;const _faq=()=>{if(!_fa)_fa=requestAnimationFrame(()=>{_fa=0;fixAlign()})};
 new MutationObserver(_faq).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['class']});addEventListener('resize',_faq);
 if(document.fonts)document.fonts.ready.then(()=>{for(const k in AL)delete AL[k];_faq()});
