@@ -539,6 +539,11 @@ html.phoneL .side{zoom:1.3}
  #ctl .shotrow #fold{font-size:min(80px,15cqi)!important}
  #ctl .shotrow .fold{height:min(88px,18cqi)}
 }
+/* панель гимнастки постоянной высоты: 1 — фамилия, 2 — вид, 3 — что снимать (место держим и пустым) (12.12) */
+#who .now{flex-wrap:wrap!important;justify-content:center!important}
+#who .now #csel{flex-basis:100%!important;justify-content:center!important}
+#who .now #cwhat{flex-basis:100%!important;justify-content:center!important;min-height:1.35em}
+#who #cname > .t:last-child{display:none!important}
 
 /* копии узких правил для правой колонки */
 @container side (max-width:640px){.lg{font-size:12px}.ap{font-size:11px}.grid3 .ap{font-size:12px}.eb{font-size:10px}.logo{height:22px}.shot{font-size:26px}}
