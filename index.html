@@ -307,6 +307,25 @@ header.top #net{color:#6fda44}header.top #net.off{color:#ef6b6b}
 .mk2{margin-left:8px;letter-spacing:2px;font-size:15px}
 @container (max-width:700px){#who .now{flex-wrap:wrap;row-gap:12px}#who #cwhat{flex-basis:100%;text-align:center}}
 @container (max-width:560px){#who #cname{font-size:20px!important}#who .pick{font-size:20px!important}#who .pick svg{width:22px!important;height:22px!important}#who #cwhat{font-size:13px}}
+/* 12.12 значки: ровно по пикселям (fixAlign двигает .ej) + раздел «Что означают значки» */
+.ej{display:block;line-height:1;position:relative;font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif}
+.ln{display:inline-flex;align-items:center;gap:.3em;white-space:nowrap}
+.ln .t,#cname .t,.cell .t{display:block;line-height:1;text-box:trim-both cap alphabetic}
+.cell .vid{display:flex;gap:4px;align-items:center;letter-spacing:0}
+.mk2{display:flex;gap:3px;align-items:center;margin-left:8px;font-size:15px;letter-spacing:0}
+#cname{display:flex!important;align-items:center;gap:8px;text-box:none!important}
+#cname .mk2{font-size:.8em;margin-left:0}
+#cwhat{display:flex!important;justify-content:center;text-box:none!important}
+#cnt .ln{gap:.35em}
+.t2{display:block;line-height:1.3;text-box:trim-both cap alphabetic}
+#icons{--brand:#14b8a6;--btn-ink:#062a26}
+#icons .sechead .chev{margin-left:auto}
+#icons .lg{margin-top:22px}
+#icons .ic,#legend .lg .em{display:flex;justify-content:center;align-items:center;gap:3px;width:44px;flex:none;margin:0}
+#legend .lg .sw{margin:0 14px}
+.ln .t.op{margin-right:-.22em}
+.cell .mk2{flex:none;margin-left:8px}
+.cell .t{flex:0 1 auto}
 
 </style>
 </head>
@@ -354,20 +373,27 @@ header.top #net{color:#6fda44}header.top #net.off{color:#ef6b6b}
   <section id="legend" class="foldable">
     <div class="sechead"><h2><span class="pl-logo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5h.01"/></svg></span><span class="ht">Что означают цвета</span></h2><span class="chev" aria-hidden="true"><svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span></div>
       <div class="lg">
-        <span><span class="sw" style="background:color-mix(in srgb,var(--good) 40%,transparent)"></span>зарегистрировалась заранее</span>
-        <span><span class="sw" style="background:color-mix(in srgb,var(--bad) 40%,transparent)"></span>зарегистрировалась в день соревнований</span>
-        <span><span class="sw" style="border:1px solid var(--line)"></span>не регистрировалась</span>
-        <span><span class="em">✅</span>вид заказан</span>
-        <span><span class="em">❌</span>вид не заказан</span>
-        <span><span class="em">🎥</span>только видео</span>
-        <span><span class="em">🎥📷</span>видео + фото</span>
-        <span><span class="em" style="opacity:.0">·</span>без значка — только фото</span>
-        <span><span class="em">⭐</span>постоянная · 🎓 дочка тренера · 💛 близкие</span>
-        <span><span class="em">👗</span>портфолио</span>
-        <span><span class="em">⚠️</span>5+ регистраций, ни разу не купила</span>
-        <span><span class="sw" style="border:2px solid var(--warn)"></span>заказанный вид · оранжевое число — папка</span>
-        <span><span class="sw" style="border:2px solid var(--accent)"></span>выбрано сейчас</span>
-        <span><span class="sw" style="background:var(--good)"></span>вид уже снят</span>
+        <span><span class="sw" style="background:color-mix(in srgb,var(--good) 40%,transparent)"></span><span class="t2">зарегистрировалась заранее</span></span>
+        <span><span class="sw" style="background:color-mix(in srgb,var(--bad) 40%,transparent)"></span><span class="t2">зарегистрировалась в день соревнований</span></span>
+        <span><span class="sw" style="border:1px solid var(--line)"></span><span class="t2">не регистрировалась</span></span>
+        <span><span class="em ej">✅</span><span class="t2">вид заказан</span></span>
+        <span><span class="em ej">❌</span><span class="t2">вид не заказан</span></span>
+        <span><span class="sw" style="border:2px solid var(--warn)"></span><span class="t2">заказанный вид · оранжевое число — папка</span></span>
+        <span><span class="sw" style="border:2px solid var(--accent)"></span><span class="t2">выбрано сейчас</span></span>
+        <span><span class="sw" style="background:var(--good)"></span><span class="t2">вид уже снят</span></span>
+      </div>
+  </section>
+  <section id="icons" class="foldable">
+    <div class="sechead"><h2><span class="pl-logo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5h.01"/></svg></span><span class="ht">Что означают значки</span></h2><span class="chev" aria-hidden="true"><svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span></div>
+      <div class="lg">
+        <span><span class="ic"><span class="ej">🎥</span></span><span class="t2">только видео</span></span>
+        <span><span class="ic"><span class="ej">🎥</span><span class="ej">📷</span></span><span class="t2">видео + фото</span></span>
+        <span><span class="ic"><span class="ej">✅</span></span><span class="t2">без камеры — только фото</span></span>
+        <span><span class="ic"><span class="ej">⭐</span></span><span class="t2">постоянная</span></span>
+        <span><span class="ic"><span class="ej">🎓</span></span><span class="t2">дочка тренера</span></span>
+        <span><span class="ic"><span class="ej">💛</span></span><span class="t2">близкие</span></span>
+        <span><span class="ic"><span class="ej">👗</span></span><span class="t2">портфолио</span></span>
+        <span><span class="ic"><span class="ej">⚠️</span></span><span class="t2">5+ регистраций, ни разу не купила</span></span>
       </div>
   </section>
 </div>
@@ -412,7 +438,25 @@ Object.assign(SV,{
  "БП":'<g '+S+'><circle cx="16" cy="9" r="4.5"/><path d="M7 28v-2.5a6.5 6.5 0 0 1 6.5-6.5h5a6.5 6.5 0 0 1 6.5 6.5V28"/></g>',
  "Награждение":'<g '+S+'><path d="M10 5h12v7a6 6 0 0 1-12 0z"/><path d="M10 7.5H6.5a3.5 3.5 0 0 0 4 5.2M22 7.5h3.5a3.5 3.5 0 0 1-4 5.2M16 18v5M11 27h10M13 23h6v4"/></g>'});
 // ===== Рабочая версия пульта (12.12) — данные из Google-скрипта, офлайн, очередь нажатий =====
-const CHK='<span class="em">✅</span>',XX='<span class="em">❌</span>';
+const CHK='<span class="em ej">✅</span>',XX='<span class="em ej">❌</span>';
+// --- выравнивание эмодзи по нарисованным пикселям (12.12): работает на любом телефоне ---
+const EMO=/\p{Extended_Pictographic}(?:\uFE0F|\u200D\p{Extended_Pictographic})*\uFE0F?/gu;
+function ejs(s){return (String(s||'').match(EMO)||[]).map(e=>'<span class="ej">'+e+'</span>').join('')}
+function ln(s){s=String(s||'');let o='',l=0;const T=t=>{t=t.trim();if(t)o+='<span class="t'+(t==='('?' op':'')+'">'+esc(t)+'</span>'};
+ s.replace(EMO,(m,i)=>{T(s.slice(l,i));o+='<span class="ej">'+m+'</span>';l=i+m.length});T(s.slice(l));return o?'<span class="ln">'+o+'</span>':''}
+const CV=document.createElement('canvas');CV.width=480;CV.height=320;const CX=CV.getContext('2d',{willReadFrequently:true});const INK={},AL={};
+function ink(t,f){const k=f+'|'+t;if(k in INK)return INK[k];const S=4;CX.setTransform(1,0,0,1,0,0);CX.clearRect(0,0,480,320);CX.setTransform(S,0,0,S,0,0);
+ CX.font=f;CX.textBaseline='alphabetic';CX.fillText(t,5,55);const d=CX.getImageData(0,0,480,320).data;let a=-1,b=-1;
+ for(let y=0;y<320;y++){for(let x=0;x<480;x++)if(d[(y*480+x)*4+3]>40){if(a<0)a=y;b=y;break}}return INK[k]=a<0?null:(a+b+1)/2/S-55}
+function inkY(el,t){const s=getComputedStyle(el);const k=ink(t,`${s.fontStyle} ${s.fontWeight} ${s.fontSize} ${s.fontFamily}`);if(k==null)return null;
+ const m=document.createElement('span');m.style.cssText='display:inline-block;width:0;height:0';el.insertBefore(m,el.firstChild);const b=m.getBoundingClientRect().bottom;m.remove();return b+k}
+function fixAlign(){document.querySelectorAll('.ej').forEach(e=>{const a=e.closest('.cell,.ln,#cname,.lg > span');if(!a||!e.offsetParent)return;
+ const ref=a.querySelector('.t,.t2');const key=(a.id||a.className)+'|'+getComputedStyle(e).fontSize+'|'+(ref?getComputedStyle(ref).fontSize:'')+'|'+e.textContent;
+ let v=AL[key];if(v==null){e.style.top='0px';const y=inkY(e,e.textContent);let r;if(ref)r=inkY(ref,'H');else{const b=a.getBoundingClientRect();r=(b.top+b.bottom)/2}
+  if(y==null||r==null)return;v=AL[key]=Math.round((r-y)*4)/4}e.style.top=v+'px'})}
+let _fa=0;const _faq=()=>{if(!_fa)_fa=requestAnimationFrame(()=>{_fa=0;fixAlign()})};
+new MutationObserver(_faq).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['class']});addEventListener('resize',_faq);
+if(document.fonts)document.fonts.ready.then(()=>{for(const k in AL)delete AL[k];_faq()});
 const A1=["Обруч","Мяч","Булавы","Лента","Скакалка","БП"],EX=["Награждение","Групповые","Тренеры"];
 // кнопки по-русски, в данных — как в протоколе (укр.)
 const U2D={"Обруч":"Обруч","Мяч":"М'яч","Булавы":"Булави","Лента":"Стрічка","Скакалка":"Скакалка","БП":"БП"};
@@ -432,7 +476,7 @@ const EV=(cfg.e||'RK26').toUpperCase();
 const API=cfg.api?`https://script.google.com/macros/s/${cfg.api}/exec`:'';
 
 // ---- состояние ----
-let L=LS.get('list:'+EV,null);          // {name,days,rows,updated}
+let L=LS.get('list:'+EV,null)||(typeof DEMO!=='undefined'?DEMO:null);          // {name,days,rows,updated}
 let day=LS.get('day:'+EV,null);
 let st=null;                             // состояние дня
 let G=[],R=[],sel='БП',cur=0;
@@ -453,13 +497,13 @@ function def(g){if(!g)return'БП';const d=doneOf(g);const c=(g.ord.length?g.ord
 const ic=v=>`<svg viewBox="0 0 32 32" aria-hidden="true">${SV[v]||''}</svg>`;
 function vc(g,k){const v=vlist(g)[k];if(!v)return'';const f=doneOf(g)[v];let s='';
  if(g.st&&v!=='вид')s=g.ord.includes(v)?CHK:XX;
- s+='<span class="t">'+esc(v)+'</span>'+(g.vid.includes(v)?'<span class="vid">'+((g.vonly||[]).includes(v)?'🎥':'🎥📷')+'</span>':'');if(f)s+=`<span class="fn">${f}</span>`;return '<span class="cell">'+s+'</span>'}
+ s+='<span class="t">'+esc(v)+'</span>'+(g.vid.includes(v)?'<span class="vid">'+ejs((g.vonly||[]).includes(v)?'🎥':'🎥📷')+'</span>':'');if(f)s+=`<span class="fn">${f}</span>`;return '<span class="cell">'+s+'</span>'}
 const left=x=>x.st&&x.ord.some(v=>!doneOf(x)[v]);
 
 function what(g,v){if(!g.st||!g.ord.includes(v))return'';
- const fmt=g.fmt==='📱'?' вертикально':g.fmt==='🖥'?' горизонтально':'';
- if(!g.vid.includes(v))return'(📷 фото)';
- return (g.vonly||[]).includes(v)?`(🎥 видео${fmt})`:`(🎥 видео${fmt} + 📷 фото)`}
+ const fmt=g.fmt==='📱'?' 9х16':g.fmt==='🖥'?' 16х9':'';
+ if(!g.vid.includes(v))return'(📷 Фото)';
+ return (g.vonly||[]).includes(v)?`(🎥 Видео${fmt})`:`(🎥 Видео${fmt} + 📷 Фото)`}
 function draw(){
  const ex=EX.includes(sel);let i=0;
  $('ttl').textContent=L?`${L.name} · ${EV}`:'Пульт съёмки';
@@ -467,18 +511,18 @@ function draw(){
  $('tb').innerHTML=R.map(r=>{
   if(r.cat!=null&&!r.sur)return `<tr class="cat"><td colspan="4">${esc(r.cat)}</td></tr>`;
   const gi=G.indexOf(r);i++;
-  return `<tr class="g${r.st?' '+r.st:''}${gi==cur&&!ex?' cur':''}" data-i="${gi}"><td class="num">${i}</td><td>${esc(r.sur+' '+r.name)}${r.marks?'<span class="mk2">'+esc(r.marks)+'</span>':''}</td><td>${vc(r,0)}</td><td>${vc(r,1)}</td></tr>`}).join('')||
+  return `<tr class="g${r.st?' '+r.st:''}${gi==cur&&!ex?' cur':''}" data-i="${gi}"><td class="num"><span class="cell"><span class="t">${i}</span></span></td><td><span class="cell"><span class="t">${esc(r.sur+' '+r.name)}</span>${r.marks?'<span class="mk2">'+ejs(r.marks)+'</span>':''}</span></td><td>${vc(r,0)}</td><td>${vc(r,1)}</td></tr>`}).join('')||
   `<tr><td colspan="4" style="padding:22px 8px;color:#a5a5a5">${API?'Список ещё не загружен — нужен интернет один раз.':'Пульт не подключён: откройте ссылку подключения, которую прислал Claude.'}</td></tr>`;
  const g=G[cur];
- $('cname').textContent=ex||!g?'':g.sur+' '+g.name+(g.marks?' '+g.marks:'')+' ·';
+ $('cname').innerHTML=ex||!g?'':'<span class="t">'+esc(g.sur+' '+g.name)+'</span>'+(g.marks?'<span class="mk2">'+ejs(g.marks)+'</span>':'')+'<span class="t">·</span>';
  $('csel').innerHTML=ic(sel)+'<span>'+sel+'</span>';
- $('cwhat').textContent=ex||!g?'':what(g,U2D[sel]);
+ $('cwhat').innerHTML=ex||!g?'':ln(what(g,U2D[sel]));
  const d=g?doneOf(g):{},o=g?g.ord:[];
  $('aps').innerHTML=A1.map(v=>{const dv=U2D[v];return `<button type="button" class="ap${v==sel?' sel':(!ex&&d[dv]?' done':(!ex&&o.includes(dv)?' ord':''))}" data-v="${v}">${ic(v)}<span>${v}</span></button>`}).join('');
  $('aps2').innerHTML=EX.map(v=>`<button type="button" class="ap${v==sel?' sel':''}" data-v="${v}">${ic(v)}<span>${v}</span></button>`).join('');
  $('fold').textContent=st.folder;
  const n=st.hist.length,q=Q().length;
- $('cnt').textContent='📷 '+n+(q?` · ⏳ ${q}`:'');
+ $('cnt').innerHTML=ln('📷 '+n+(q?` · ⏳ ${q}`:''));
  $('net').textContent='●';$('net').title=online?'онлайн':'без сети';$('net').className=online?'on':'off';
  $('left').textContent='осталось снять: '+G.filter(left).length;
  let k=0;for(let j=cur;j<G.length;j++){if(left(G[j]))break;k++}
