@@ -544,6 +544,8 @@ html.phoneL .side{zoom:1.3}
 #who .now #csel{flex-basis:100%!important;justify-content:center!important}
 #who .now #cwhat{flex-basis:100%!important;justify-content:center!important;min-height:1.35em}
 #who #cname > .t:last-child{display:none!important}
+/* панель гимнастки: строки без переносов (12.12) */
+#who #cname .t,#who #cwhat,#who #cwhat *{white-space:nowrap!important}
 
 /* копии узких правил для правой колонки */
 @container side (max-width:640px){.lg{font-size:12px}.ap{font-size:11px}.grid3 .ap{font-size:12px}.eb{font-size:10px}.logo{height:22px}.shot{font-size:26px}}
@@ -968,6 +970,15 @@ loadDay();draw();toCur();getList();sync();
  const tbd=document.getElementById('tb');if(tbd)new MutationObserver(later).observe(tbd,{childList:true,subtree:true,characterData:true});
  if(document.fonts)document.fonts.ready.then(later);
  later();
+})();
+
+// панель гимнастки не скачет: держим самую большую высоту, что уже была на этом экране (12.12)
+(function(){
+ const n=document.querySelector('#who .now');if(!n)return;let mx=0;
+ const lock=()=>{n.style.minHeight='';const h=n.getBoundingClientRect().height/(n.currentCSSZoom||1);if(h>mx)mx=h;n.style.minHeight=Math.ceil(mx)+'px'};
+ new MutationObserver(()=>requestAnimationFrame(lock)).observe(n,{childList:true,subtree:true,characterData:true});
+ window.addEventListener('resize',()=>{mx=0;requestAnimationFrame(lock)});
+ requestAnimationFrame(lock);
 })();
 
 }
