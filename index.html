@@ -498,6 +498,20 @@ header.top .upd{overflow:visible!important;text-box:none!important;display:flex!
 @container side (max-width:560px){.grid3 .ap{flex-direction:column!important;gap:4px!important;height:56px!important;font-size:11px!important;padding-inline:4px!important}.grid3 .ap svg{width:20px!important;height:20px!important}}
 /* вертикальные линии между столбцами — как линии строк (12.12) */
 #list th + th,#tb tr:not(.cat) td + td{border-left:1px solid var(--line)}
+/* вертикальный телефон: список −10 %, фамилии в одну строку (12.12) */
+@media (max-width:699px){
+ #list .tbl{zoom:.9}
+ #list col:nth-child(3),#list col:nth-child(4){width:auto!important}
+ #list table{table-layout:auto!important;width:100%}
+ #list th:nth-child(3),#list th:nth-child(4),#tb td:nth-child(3),#tb td:nth-child(4){width:1%;white-space:nowrap}
+ #tb td:nth-child(2) .t{white-space:nowrap}
+ #tb td:nth-child(2) .cell{flex-wrap:nowrap!important}
+ #tb .cell{max-width:none!important}
+}
+@media (max-width:699px){#tb td:nth-child(2) .t{white-space:nowrap!important}#tb td:nth-child(2){padding-right:8px!important}}
+@media (max-width:699px){#list th,#tb td{padding-left:5px!important;padding-right:5px!important}#list th:first-child,#tb td:first-child{min-width:22px}}
+@media (max-width:379px){#tb td:nth-child(2) .t{white-space:normal!important}}
+@media (min-width:380px) and (max-width:405px){#list .tbl{zoom:.86}}
 
 /* копии узких правил для правой колонки */
 @container side (max-width:640px){.lg{font-size:12px}.ap{font-size:11px}.grid3 .ap{font-size:12px}.eb{font-size:10px}.logo{height:22px}.shot{font-size:26px}}
