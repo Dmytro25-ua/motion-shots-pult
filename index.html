@@ -525,6 +525,20 @@ html{-webkit-text-size-adjust:100%!important;text-size-adjust:100%!important}
 /* телефон боком: правая панель шире и крупнее (12.12) */
 html.phoneL .wrap{grid-template-columns:minmax(0,1.45fr) minmax(0,1fr)!important}
 html.phoneL .side{zoom:1.3}
+/* горизонтальный: −, +, микрофон в 2 раза больше, 101 — по их высоте (12.12) */
+@media (orientation:landscape) and (min-width:700px){
+ #ctl .shotrow #minus,#ctl .shotrow #plus,#ctl .shotrow #voice{width:88px!important;height:88px!important;min-width:88px!important;flex:none!important}
+ #ctl .shotrow #minus svg,#ctl .shotrow #plus svg,#ctl .shotrow #voice svg{width:40px!important;height:40px!important}
+ #ctl .shotrow #fold{font-size:80px!important;line-height:1!important}
+ #ctl .shotrow .fold{display:flex;align-items:center;justify-content:center;height:88px;min-width:0}
+}
+/* размер −/+/микрофона и цифры — по ширине правой колонки, максимум ×2 (12.12) */
+@media (orientation:landscape) and (min-width:700px){
+ #ctl .shotrow #minus,#ctl .shotrow #plus,#ctl .shotrow #voice{width:min(88px,18cqi)!important;height:min(88px,18cqi)!important;min-width:min(88px,18cqi)!important}
+ #ctl .shotrow #minus svg,#ctl .shotrow #plus svg,#ctl .shotrow #voice svg{width:min(40px,8.2cqi)!important;height:min(40px,8.2cqi)!important}
+ #ctl .shotrow #fold{font-size:min(80px,15cqi)!important}
+ #ctl .shotrow .fold{height:min(88px,18cqi)}
+}
 
 /* копии узких правил для правой колонки */
 @container side (max-width:640px){.lg{font-size:12px}.ap{font-size:11px}.grid3 .ap{font-size:12px}.eb{font-size:10px}.logo{height:22px}.shot{font-size:26px}}
