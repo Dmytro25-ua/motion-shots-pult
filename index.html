@@ -886,6 +886,22 @@ if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(
 if(L&&!day)pickDefaultDay();
 loadDay();draw();toCur();getList();sync();
 
+// телефон боком: рисуем как большой экран (≈1350 px) и пропорционально ужимаем под экран (12.12)
+(function(){
+ const m=document.querySelector('meta[name=viewport]');if(!m)return;
+ const DEV='width=device-width,initial-scale=1,viewport-fit=cover';
+ function fit(){
+  const sw=screen.width,sh=screen.height,short=Math.min(sw,sh),long=Math.max(sw,sh);
+  const land=(screen.orientation&&screen.orientation.type)?screen.orientation.type.startsWith('landscape'):matchMedia('(orientation:landscape)').matches;
+  let want=DEV;
+  if(land&&short<520){const w=Math.max(1200,Math.min(1500,Math.round(560*long/Math.max(short-34,200))));want='width='+w+',viewport-fit=cover'}
+  if(m.content!==want)m.content=want;
+ }
+ fit();
+ if(screen.orientation&&screen.orientation.addEventListener)screen.orientation.addEventListener('change',fit);
+ window.addEventListener('orientationchange',()=>setTimeout(fit,50));
+})();
+
 }
 </script>
 </body>
