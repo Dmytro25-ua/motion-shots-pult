@@ -1,5 +1,5 @@
 // Пульт съёмки — офлайн: страница и шрифты из памяти телефона, запросы к Google-скрипту — всегда в сеть.
-const C = 'pult-v3';
+const C = 'pult-v4';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-m-192.png', './icon-m-512.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(C).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== C).map(k => caches.delete(k)))).then(() => self.clients.claim())); });

@@ -546,6 +546,13 @@ html.phoneL .side{zoom:1.3}
 #who #cname > .t:last-child{display:none!important}
 /* панель гимнастки: строки без переносов (12.12) */
 #who #cname .t,#who #cwhat,#who #cwhat *{white-space:nowrap!important}
+/* панель гимнастки: две строки (12.12) */
+#who .now{flex-direction:column!important;flex-wrap:nowrap!important;align-items:center!important;justify-content:center!important}
+#who .now > .l1,#who .now > .l2{display:flex;align-items:center;justify-content:center;flex-wrap:nowrap;white-space:nowrap;max-width:100%}
+#who .now > .l1{gap:12px}
+#who .now > .l2{gap:10px}
+#who .now #csel,#who .now #cwhat{flex-basis:auto!important;flex:none!important;min-height:0}
+#who .now #cwhat:empty{display:none!important}
 
 /* копии узких правил для правой колонки */
 @container side (max-width:640px){.lg{font-size:12px}.ap{font-size:11px}.grid3 .ap{font-size:12px}.eb{font-size:10px}.logo{height:22px}.shot{font-size:26px}}
@@ -984,6 +991,20 @@ loadDay();draw();toCur();getList();sync();
  new MutationObserver(()=>requestAnimationFrame(lock)).observe(n,{childList:true,subtree:true,characterData:true});
  window.addEventListener('resize',()=>{mx=0;requestAnimationFrame(lock)});
  requestAnimationFrame(lock);
+})();
+
+// панель гимнастки в две строки: 1 — значок и фамилия, 2 — вид и что снимать; строка ужимается, если не влезает (12.12)
+(function(){
+ const n=document.querySelector('#who .now');if(!n)return;
+ const logo=n.querySelector('.pl-logo'),nm=document.getElementById('cname'),cs=document.getElementById('csel'),cw=document.getElementById('cwhat');
+ if(!nm||!cs||!cw)return;
+ const l1=document.createElement('div');l1.className='l1';const l2=document.createElement('div');l2.className='l2';
+ if(logo)l1.appendChild(logo);l1.appendChild(nm);l2.appendChild(cs);l2.appendChild(cw);n.prepend(l2);n.prepend(l1);
+ function fit(){
+  for(const l of [l1,l2]){try{l.style.zoom='1';l.style.height='';const avail=n.clientWidth;const need=l.scrollWidth;const H=l.getBoundingClientRect().height;const z=need>avail+1&&need>0?Math.floor(avail/need*100)/100:1;l.style.zoom=String(z);if(z<1)l.style.height=(H/z)+'px'}catch(e){}}}
+ let q=0;const later=()=>{clearTimeout(q);q=setTimeout(fit,30)};
+ new MutationObserver(later).observe(n,{childList:true,subtree:true,characterData:true});
+ window.addEventListener('resize',later);if(document.fonts)document.fonts.ready.then(later);later();
 })();
 
 }
