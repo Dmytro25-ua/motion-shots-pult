@@ -401,6 +401,15 @@ header.top .upd{overflow:visible!important;text-box:none!important;display:flex!
  #cnt .ln{gap:.25em}
  header.top .lw img,header.top .lw{max-width:64px!important}
 }
+/* --- легенды как таблица (12.12): строки одной высоты, ячейка значка 24×24, текст от одной линии --- */
+.lg{grid-auto-rows:32px!important;row-gap:4px!important;align-items:center!important}
+.lg > .li{display:flex!important;align-items:center!important;height:32px;gap:0!important;min-width:0}
+.lg > .li > .ic{display:flex!important;align-items:center;justify-content:flex-start;gap:4px;width:64px!important;flex:none;margin:0!important}
+.lg .slot{display:flex;align-items:center;justify-content:center;width:24px;height:24px;flex:none}
+.lg .slot .ej{font-size:16px!important}
+.lg .slot .sw{width:16px!important;height:16px!important;margin:0!important;display:block}
+.lg > .li > .t2{white-space:nowrap}
+#icons .lg > .li > .ic,#legend .lg > .li > .ic{width:64px!important}
 
 </style>
 </head>
@@ -448,27 +457,27 @@ header.top .upd{overflow:visible!important;text-box:none!important;display:flex!
   <section id="legend" class="foldable">
     <div class="sechead"><h2><span class="pl-logo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5h.01"/></svg></span><span class="ht">Что означают цвета</span></h2><span class="chev" aria-hidden="true"><svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span></div>
       <div class="lg">
-        <span><span class="sw" style="background:color-mix(in srgb,var(--good) 40%,transparent)"></span><span class="t2">зарегистрировалась заранее</span></span>
-        <span><span class="sw" style="background:color-mix(in srgb,var(--bad) 40%,transparent)"></span><span class="t2">зарегистрировалась в день соревнований</span></span>
-        <span><span class="sw" style="border:1px solid var(--line)"></span><span class="t2">не регистрировалась</span></span>
-        <span><span class="em ej">✅</span><span class="t2">вид заказан</span></span>
-        <span><span class="em ej">❌</span><span class="t2">вид не заказан</span></span>
-        <span><span class="sw" style="border:2px solid var(--warn)"></span><span class="t2">заказанный вид · оранжевое число — папка</span></span>
-        <span><span class="sw" style="border:2px solid var(--accent)"></span><span class="t2">выбрано сейчас</span></span>
-        <span><span class="sw" style="background:var(--good)"></span><span class="t2">вид уже снят</span></span>
+        <span class="li"><span class="ic"><span class="slot"><span class="sw" style="background:color-mix(in srgb,var(--good) 40%,transparent)"></span></span></span><span class="t2">зарегистрировалась заранее</span></span>
+        <span class="li"><span class="ic"><span class="slot"><span class="sw" style="background:color-mix(in srgb,var(--bad) 40%,transparent)"></span></span></span><span class="t2">зарегистрировалась в день соревнований</span></span>
+        <span class="li"><span class="ic"><span class="slot"><span class="sw" style="border:1px solid var(--line)"></span></span></span><span class="t2">не регистрировалась</span></span>
+        <span class="li"><span class="ic"><span class="slot"><span class="ej">✅</span></span></span><span class="t2">вид заказан</span></span>
+        <span class="li"><span class="ic"><span class="slot"><span class="ej">❌</span></span></span><span class="t2">вид не заказан</span></span>
+        <span class="li"><span class="ic"><span class="slot"><span class="sw" style="border:2px solid var(--warn)"></span></span></span><span class="t2">заказанный вид · число — папка</span></span>
+        <span class="li"><span class="ic"><span class="slot"><span class="sw" style="border:2px solid var(--accent)"></span></span></span><span class="t2">выбрано сейчас</span></span>
+        <span class="li"><span class="ic"><span class="slot"><span class="sw" style="background:var(--good)"></span></span></span><span class="t2">вид уже снят</span></span>
       </div>
   </section>
   <section id="icons" class="foldable">
     <div class="sechead"><h2><span class="pl-logo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5h.01"/></svg></span><span class="ht">Что означают значки</span></h2><span class="chev" aria-hidden="true"><svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span></div>
       <div class="lg">
-        <span><span class="ic"><span class="ej">🎥</span></span><span class="t2">только видео</span></span>
-        <span><span class="ic"><span class="ej">🎥</span><span class="ej">📷</span></span><span class="t2">видео + фото</span></span>
-        <span><span class="ic"><span class="ej">✅</span></span><span class="t2">без камеры — только фото</span></span>
-        <span><span class="ic"><span class="ej">⭐</span></span><span class="t2">постоянная</span></span>
-        <span><span class="ic"><span class="ej">🎓</span></span><span class="t2">дочка тренера</span></span>
-        <span><span class="ic"><span class="ej">💛</span></span><span class="t2">близкие</span></span>
-        <span><span class="ic"><span class="ej">👗</span></span><span class="t2">портфолио</span></span>
-        <span><span class="ic"><span class="ej">⚠️</span></span><span class="t2">5+ регистраций, 0 покупок</span></span>
+        <span class="li"><span class="ic"><span class="slot"><span class="ej">🎥</span></span></span><span class="t2">только видео</span></span>
+        <span class="li"><span class="ic"><span class="slot"><span class="ej">🎥</span></span><span class="slot"><span class="ej">📷</span></span></span><span class="t2">видео + фото</span></span>
+        <span class="li"><span class="ic"><span class="slot"><span class="ej">✅</span></span></span><span class="t2">без камеры — только фото</span></span>
+        <span class="li"><span class="ic"><span class="slot"><span class="ej">⭐</span></span></span><span class="t2">постоянная</span></span>
+        <span class="li"><span class="ic"><span class="slot"><span class="ej">🎓</span></span></span><span class="t2">дочка тренера</span></span>
+        <span class="li"><span class="ic"><span class="slot"><span class="ej">💛</span></span></span><span class="t2">близкие</span></span>
+        <span class="li"><span class="ic"><span class="slot"><span class="ej">👗</span></span></span><span class="t2">портфолио</span></span>
+        <span class="li"><span class="ic"><span class="slot"><span class="ej">⚠️</span></span></span><span class="t2">5+ регистраций, 0 покупок</span></span>
       </div>
   </section>
 </div>
@@ -525,7 +534,7 @@ function ink(t,f){const k=f+'|'+t;if(k in INK)return INK[k];const S=4;CX.setTran
  for(let y=0;y<320;y++){for(let x=0;x<480;x++)if(d[(y*480+x)*4+3]>40){if(a<0)a=y;b=y;break}}return INK[k]=a<0?null:(a+b+1)/2/S-55}
 function inkY(el,t){const s=getComputedStyle(el);const k=ink(t,`${s.fontStyle} ${s.fontWeight} ${s.fontSize} ${s.fontFamily}`);if(k==null)return null;
  const m=document.createElement('span');m.style.cssText='display:inline-block;width:0;height:0';el.insertBefore(m,el.firstChild);const b=m.getBoundingClientRect().bottom;m.remove();return b+k}
-function fixAlign(){document.querySelectorAll('.ej').forEach(e=>{const a=e.closest('.cell,.ln,#cname,.lg > span,.wl');if(!a||!e.offsetParent)return;
+function fixAlign(){document.querySelectorAll('.ej').forEach(e=>{const a=e.closest('.cell,.ln,#cname,.li,.wl');if(!a||!e.offsetParent)return;
  const ref=a.querySelector('.t,.t2');const key=(a.id||a.className)+'|'+(ref?Math.round(ref.getBoundingClientRect().height):0)+'|'+getComputedStyle(e).fontSize+'|'+(ref?getComputedStyle(ref).fontSize:'')+'|'+e.textContent;
  let v=AL[key];if(v==null){e.style.top='0px';const y=inkY(e,e.textContent);let r;if(ref&&ref.getBoundingClientRect().height<parseFloat(getComputedStyle(ref).fontSize)*1.6)r=inkY(ref,'H');else{const b=(ref||a).getBoundingClientRect();r=(b.top+b.bottom)/2}
   if(y==null||r==null)return;v=AL[key]=Math.round((r-y)*4)/4}e.style.top=v+'px'})}
