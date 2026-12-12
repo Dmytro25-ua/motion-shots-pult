@@ -763,7 +763,7 @@ const save=()=>{st.cur=cur;st.sel=sel;LS.set(`st:${EV}:${day}`,st)};
 const Q=()=>LS.get('q:'+EV,[]),setQ=q=>LS.set('q:'+EV,q);
 const doneOf=g=>st.done[key(g)]||{};
 function vlist(g){const d=doneOf(g);let v=g.vids.filter(x=>x!=='вид');Object.keys(d).forEach(x=>{if(!v.includes(x))v.push(x)});if(!v.length)v=['вид'];return v}
-function def(g){if(!g)return'БП';const d=doneOf(g);const c=(g.ord.length?g.ord:[]).concat(g.vids).filter(x=>x!=='вид'&&!d[x]);const v=c[0]||g.vids.find(x=>x!=='вид')||(U2D[sel]?U2D[sel]:'БП');return D2U[v]||'БП'}
+function def(g){if(!g)return'БП';const d=doneOf(g);const ok=x=>x!=='вид'&&!d[x];const c=g.vids.filter(x=>g.ord.includes(x)&&ok(x)).concat(g.ord.filter(x=>!g.vids.includes(x)&&ok(x)),g.vids.filter(ok));const v=c[0]||g.vids.find(x=>x!=='вид')||(U2D[sel]?U2D[sel]:'БП');return D2U[v]||'БП'}
 const ic=v=>`<svg viewBox="0 0 32 32" aria-hidden="true">${SV[v]||''}</svg>`;
 function vc(g,k){const v=vlist(g)[k];if(!v)return'';const f=doneOf(g)[v];let s='';
  if(g.st&&v!=='вид')s=g.ord.includes(v)?CHK:XX;
