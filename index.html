@@ -321,11 +321,68 @@ header.top #net{color:#6fda44}header.top #net.off{color:#ef6b6b}
 #icons{--brand:#14b8a6;--btn-ink:#062a26}
 #icons .sechead .chev{margin-left:auto}
 #icons .lg{margin-top:22px}
-#icons .ic,#legend .lg .em{display:flex;justify-content:center;align-items:center;gap:3px;width:44px;flex:none;margin:0}
-#legend .lg .sw{margin:0 14px}
+/* легенды: столбик значков от одного левого края, текст от одного края (12.12) */
+.lg > span{gap:0!important}
+#icons .lg .ic,#legend .lg .em{display:flex;justify-content:flex-start;align-items:center;gap:6px;width:48px;flex:none;margin:0}
+#legend .lg .sw{width:16px;height:16px;margin:0 32px 0 0}
 .ln .t.op{margin-right:-.22em}
 .cell .mk2{flex:none;margin-left:8px}
 .cell .t{flex:0 1 auto}
+/* счётчик в шапке: обычный шрифт (у моноширинного 0 перечёркнут и мелкий), крупнее */
+header.top .upd #cnt{font:600 14px var(--f-body);color:#e7ecea}
+header.top .upd #net{font-size:14px}
+/* ===== 12.12 правки по отчёту проверяющего ===== */
+/* шапка: без пустой второй строки, счётчик не срезан */
+header.top{grid-template-areas:none!important;row-gap:0!important}
+header.top .upd{overflow:visible!important;text-box:none!important;display:flex!important;align-items:center;gap:8px;height:auto}
+/* легенда цветов: шире колонки — без переносов; эмодзи одного размера */
+.lg{grid-template-columns:repeat(auto-fit,minmax(270px,1fr))!important}
+.lg .ej{font-size:15px}
+/* заголовок таблицы поверх значков при прокрутке */
+#list th{z-index:3}
+/* список: фамилия переносится, а не уезжает под значки; вид не сжимается */
+#tb td{overflow:visible}
+#tb td:nth-child(2) .cell .t{white-space:normal;min-width:4em;flex:0 1 auto;line-height:1.15}
+#tb td:nth-child(n+3) .cell .t{flex:none;white-space:nowrap}
+/* список не сжимается под развёрнутыми легендами — страница прокручивается */
+#list{min-height:300px!important}
+.wrap{height:auto!important;min-height:calc(100dvh - 40px)}
+/* узкий телефон (Xiaomi ~393 px) */
+@media (max-width:440px){
+ .shotrow{grid-template-columns:minmax(0,1fr) 40px auto!important;gap:8px!important;justify-content:stretch!important}
+ .wrap > section .voice.big2{width:40px!important;height:40px!important}
+ .foldgrp{gap:4px!important}
+ .pm{width:38px!important;height:38px!important}
+ .fold{min-width:52px!important}
+ .fold b{font-size:24px!important}
+ .grid3 .ap{flex-direction:column!important;gap:4px!important;height:56px!important;font-size:11px!important;padding-inline:4px!important}
+ .grid3 .ap svg{width:20px!important;height:20px!important}
+ #list .sechead .pills .pill{padding-inline:6px!important;font-size:10px!important}
+ #list .sechead .chev{margin-left:4px}
+ #tb th{letter-spacing:0;font-size:10px}
+}
+/* --- 2-я проверка --- */
+.ej,.cell .em,.cell .vid,.mk2{flex:none!important}
+#icons .lg .ic{width:58px!important}
+.sx2{display:none}
+#list .tbl{min-height:max(260px,48dvh)!important}
+@media (max-width:440px){
+ #tb td,#list th{padding-inline:4px!important}
+ .sx3{display:none}
+ .mk2{gap:1px!important;margin-left:4px!important;font-size:12px!important}
+ #tb td:nth-child(2) .cell .t{min-width:0}
+ .cell .em{margin-right:4px!important}
+ .cell .vid{margin-left:6px!important;gap:2px!important}
+ .grid6 .ap{font-size:10px!important;padding-inline:1px!important;letter-spacing:-.01em}
+ #list .sechead .nw{display:none}
+}
+/* --- 3-я проверка: ячейки — блочный flex (центр по рамке, без «строки-распорки»), узкие значки --- */
+#tb td > .cell{display:flex!important;vertical-align:baseline}
+@media (max-width:440px){
+ .cell .vid{font-size:14px!important}
+ .cell .em{font-size:13px!important}
+ #list th{overflow:visible!important;text-overflow:clip!important;font-size:9.5px!important;padding-inline:4px!important;letter-spacing:0!important}
+}
 
 </style>
 </head>
@@ -345,7 +402,7 @@ header.top #net{color:#6fda44}header.top #net.off{color:#ef6b6b}
     <div class="tbl">
       <table>
         <colgroup><col style="width:38px"><col><col style="width:30%"><col style="width:32%"></colgroup>
-        <thead><tr><th>№</th><th>Гимнастка</th><th>Вид 1 · папка</th><th>Вид 2 · папка</th></tr></thead>
+        <thead><tr><th>№</th><th>Гимнастка</th><th>Вид 1<span class="sx3"> · папка</span></th><th>Вид 2<span class="sx3"> · папка</span></th></tr></thead>
         <tbody id="tb"></tbody>
       </table>
     </div>
@@ -393,7 +450,7 @@ header.top #net{color:#6fda44}header.top #net.off{color:#ef6b6b}
         <span><span class="ic"><span class="ej">🎓</span></span><span class="t2">дочка тренера</span></span>
         <span><span class="ic"><span class="ej">💛</span></span><span class="t2">близкие</span></span>
         <span><span class="ic"><span class="ej">👗</span></span><span class="t2">портфолио</span></span>
-        <span><span class="ic"><span class="ej">⚠️</span></span><span class="t2">5+ регистраций, ни разу не купила</span></span>
+        <span><span class="ic"><span class="ej">⚠️</span></span><span class="t2">5+ регистраций, 0 покупок</span></span>
       </div>
   </section>
 </div>
@@ -451,8 +508,8 @@ function ink(t,f){const k=f+'|'+t;if(k in INK)return INK[k];const S=4;CX.setTran
 function inkY(el,t){const s=getComputedStyle(el);const k=ink(t,`${s.fontStyle} ${s.fontWeight} ${s.fontSize} ${s.fontFamily}`);if(k==null)return null;
  const m=document.createElement('span');m.style.cssText='display:inline-block;width:0;height:0';el.insertBefore(m,el.firstChild);const b=m.getBoundingClientRect().bottom;m.remove();return b+k}
 function fixAlign(){document.querySelectorAll('.ej').forEach(e=>{const a=e.closest('.cell,.ln,#cname,.lg > span');if(!a||!e.offsetParent)return;
- const ref=a.querySelector('.t,.t2');const key=(a.id||a.className)+'|'+getComputedStyle(e).fontSize+'|'+(ref?getComputedStyle(ref).fontSize:'')+'|'+e.textContent;
- let v=AL[key];if(v==null){e.style.top='0px';const y=inkY(e,e.textContent);let r;if(ref)r=inkY(ref,'H');else{const b=a.getBoundingClientRect();r=(b.top+b.bottom)/2}
+ const ref=a.querySelector('.t,.t2');const key=(a.id||a.className)+'|'+(ref?Math.round(ref.getBoundingClientRect().height):0)+'|'+getComputedStyle(e).fontSize+'|'+(ref?getComputedStyle(ref).fontSize:'')+'|'+e.textContent;
+ let v=AL[key];if(v==null){e.style.top='0px';const y=inkY(e,e.textContent);let r;if(ref&&ref.getBoundingClientRect().height<parseFloat(getComputedStyle(ref).fontSize)*1.6)r=inkY(ref,'H');else{const b=(ref||a).getBoundingClientRect();r=(b.top+b.bottom)/2}
   if(y==null||r==null)return;v=AL[key]=Math.round((r-y)*4)/4}e.style.top=v+'px'})}
 let _fa=0;const _faq=()=>{if(!_fa)_fa=requestAnimationFrame(()=>{_fa=0;fixAlign()})};
 new MutationObserver(_faq).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['class']});addEventListener('resize',_faq);
@@ -526,8 +583,8 @@ function draw(){
  $('net').textContent='●';$('net').title=online?'онлайн':'без сети';$('net').className=online?'on':'off';
  $('left').textContent='осталось снять: '+G.filter(left).length;
  let k=0;for(let j=cur;j<G.length;j++){if(left(G[j]))break;k++}
- $('skip').textContent='пропускаем: '+k;
- $('rest').textContent='осталось всего: '+Math.max(0,G.length-cur);
+ $('skip').innerHTML='пропуск<span class="nw">аем</span>: '+k;
+ $('rest').innerHTML='осталось<span class="nw"> всего</span>: '+Math.max(0,G.length-cur);
  save();
 }
 function toCur(){const row=document.querySelector('tr.cur');if(row)row.scrollIntoView({block:'nearest'})}
