@@ -383,6 +383,24 @@ header.top .upd{overflow:visible!important;text-box:none!important;display:flex!
  .cell .em{font-size:13px!important}
  #list th{overflow:visible!important;text-overflow:clip!important;font-size:9.5px!important;padding-inline:4px!important;letter-spacing:0!important}
 }
+/* --- панель «откуда значки» --- */
+#who{position:relative;cursor:pointer;overflow:visible!important}
+#whybox{position:absolute;left:-1px;right:-1px;bottom:calc(100% + 6px);background:#121212;border:1px solid #0a66c2;border-top:4px solid #0a66c2;border-radius:16px;
+ padding:14px 18px;display:grid;gap:10px;max-height:min(60dvh,420px);overflow:auto;z-index:20;box-shadow:0 -12px 30px rgba(0,0,0,.55);
+ transform:translateY(12px);opacity:0;pointer-events:none;transition:opacity .18s,transform .18s;cursor:default}
+#whybox.open{transform:none;opacity:1;pointer-events:auto}
+#whybox .wh{font-weight:700;font-size:15px;color:#fff;line-height:1.2}
+#whybox .wl{display:flex;align-items:center;font-size:13px;color:#d6d6d6}
+#whybox .wl .ic{display:flex;gap:3px;align-items:center;width:40px;flex:none}
+#whybox .wl .t2{line-height:1.3}
+@media (max-width:440px){
+ header.top{padding-inline:12px!important;column-gap:6px!important}
+ header.top h1{font-size:14px!important}
+ header.top .upd #cnt{font-size:12px}
+ header.top .upd{gap:5px!important}
+ #cnt .ln{gap:.25em}
+ header.top .lw img,header.top .lw{max-width:64px!important}
+}
 
 </style>
 </head>
@@ -507,7 +525,7 @@ function ink(t,f){const k=f+'|'+t;if(k in INK)return INK[k];const S=4;CX.setTran
  for(let y=0;y<320;y++){for(let x=0;x<480;x++)if(d[(y*480+x)*4+3]>40){if(a<0)a=y;b=y;break}}return INK[k]=a<0?null:(a+b+1)/2/S-55}
 function inkY(el,t){const s=getComputedStyle(el);const k=ink(t,`${s.fontStyle} ${s.fontWeight} ${s.fontSize} ${s.fontFamily}`);if(k==null)return null;
  const m=document.createElement('span');m.style.cssText='display:inline-block;width:0;height:0';el.insertBefore(m,el.firstChild);const b=m.getBoundingClientRect().bottom;m.remove();return b+k}
-function fixAlign(){document.querySelectorAll('.ej').forEach(e=>{const a=e.closest('.cell,.ln,#cname,.lg > span');if(!a||!e.offsetParent)return;
+function fixAlign(){document.querySelectorAll('.ej').forEach(e=>{const a=e.closest('.cell,.ln,#cname,.lg > span,.wl');if(!a||!e.offsetParent)return;
  const ref=a.querySelector('.t,.t2');const key=(a.id||a.className)+'|'+(ref?Math.round(ref.getBoundingClientRect().height):0)+'|'+getComputedStyle(e).fontSize+'|'+(ref?getComputedStyle(ref).fontSize:'')+'|'+e.textContent;
  let v=AL[key];if(v==null){e.style.top='0px';const y=inkY(e,e.textContent);let r;if(ref&&ref.getBoundingClientRect().height<parseFloat(getComputedStyle(ref).fontSize)*1.6)r=inkY(ref,'H');else{const b=(ref||a).getBoundingClientRect();r=(b.top+b.bottom)/2}
   if(y==null||r==null)return;v=AL[key]=Math.round((r-y)*4)/4}e.style.top=v+'px'})}
@@ -561,9 +579,16 @@ function what(g,v){if(!g.st||!g.ord.includes(v))return'';
  const fmt=g.fmt==='📱'?' 9х16':g.fmt==='🖥'?' 16х9':'';
  if(!g.vid.includes(v))return'(📷 Фото)';
  return (g.vonly||[]).includes(v)?`(🎥 Видео${fmt})`:`(🎥 Видео${fmt} + 📷 Фото)`}
+// --- «откуда значки»: нажал на фамилию — панель выезжает вверх (12.12) ---
+let whyOpen=false;
+function drawWhy(g){let b=$('whybox');if(!b){b=document.createElement('div');b.id='whybox';$('who').appendChild(b)}
+ const L=g?(g.why&&g.why.length?g.why:['Нет данных — обновите список при интернете']):[];
+ b.innerHTML=g?'<div class="wh">'+esc(g.sur+' '+g.name)+(g.year?' · '+esc(g.year):'')+(g.cat?' · '+esc(g.cat):'')+'</div>'+L.map(x=>{const m=String(x).match(/^((?:\p{Extended_Pictographic}\uFE0F?)+)\s*(.*)$/u);
+  return '<div class="wl"><span class="ic">'+(m?ejs(m[1]):'')+'</span><span class="t2">'+esc(m?m[2]:x)+'</span></div>'}).join(''):'';
+ b.classList.toggle('open',whyOpen&&!!g)}
 function draw(){
  const ex=EX.includes(sel);let i=0;
- $('ttl').textContent=L?`${L.name} · ${EV}`:'Пульт съёмки';
+ $('ttl').innerHTML=L?`${esc(L.name)}<span class="sx3"> · ${esc(EV)}</span>`:'Пульт съёмки';
  const lt=document.querySelector('#list .ht');if(lt)lt.innerHTML='Список<span class="sx"> съёмки</span>'+(L&&L.days&&L.days.length>1?' · '+day:'');
  $('tb').innerHTML=R.map(r=>{
   if(r.cat!=null&&!r.sur)return `<tr class="cat"><td colspan="4">${esc(r.cat)}</td></tr>`;
@@ -571,6 +596,7 @@ function draw(){
   return `<tr class="g${r.st?' '+r.st:''}${gi==cur&&!ex?' cur':''}" data-i="${gi}"><td class="num"><span class="cell"><span class="t">${i}</span></span></td><td><span class="cell"><span class="t">${esc(r.sur+' '+r.name)}</span>${r.marks?'<span class="mk2">'+ejs(r.marks)+'</span>':''}</span></td><td>${vc(r,0)}</td><td>${vc(r,1)}</td></tr>`}).join('')||
   `<tr><td colspan="4" style="padding:22px 8px;color:#a5a5a5">${API?'Список ещё не загружен — нужен интернет один раз.':'Пульт не подключён: откройте ссылку подключения, которую прислал Claude.'}</td></tr>`;
  const g=G[cur];
+ drawWhy(ex?null:g);
  $('cname').innerHTML=ex||!g?'':'<span class="t">'+esc(g.sur+' '+g.name)+'</span>'+(g.marks?'<span class="mk2">'+ejs(g.marks)+'</span>':'')+'<span class="t">·</span>';
  $('csel').innerHTML=ic(sel)+'<span>'+sel+'</span>';
  $('cwhat').innerHTML=ex||!g?'':ln(what(g,U2D[sel]));
@@ -579,7 +605,7 @@ function draw(){
  $('aps2').innerHTML=EX.map(v=>`<button type="button" class="ap${v==sel?' sel':''}" data-v="${v}">${ic(v)}<span>${v}</span></button>`).join('');
  $('fold').textContent=st.folder;
  const n=st.hist.length,q=Q().length;
- $('cnt').innerHTML=ln('📷 '+n+(q?` · ⏳ ${q}`:''));
+ $('cnt').innerHTML=ln('📷 '+n+' · ⏳ '+G.filter(left).length+(q?` · 📤 ${q}`:''));
  $('net').textContent='●';$('net').title=online?'онлайн':'без сети';$('net').className=online?'on':'off';
  $('left').textContent='осталось снять: '+G.filter(left).length;
  let k=0;for(let j=cur;j<G.length;j++){if(left(G[j]))break;k++}
@@ -710,6 +736,8 @@ document.addEventListener('pointerdown',e=>{armHeadset();keepAwake();const b=e.t
 let wl=null;async function keepAwake(){try{if(!wl&&'wakeLock' in navigator){wl=await navigator.wakeLock.request('screen');wl.addEventListener('release',()=>wl=null)}}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){keepAwake();getList();sync()}});
 
+$('who').addEventListener('click',e=>{if(e.target.closest('#whybox'))return;whyOpen=!whyOpen;$('whybox')&&$('whybox').classList.toggle('open',whyOpen)});
+document.addEventListener('click',e=>{if(whyOpen&&!e.target.closest('#who')){whyOpen=false;$('whybox')&&$('whybox').classList.remove('open')}},true);
 document.querySelectorAll('.foldable > .sechead').forEach(h=>h.addEventListener('click',()=>h.parentElement.classList.toggle('folded')));
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 if(L&&!day)pickDefaultDay();
