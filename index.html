@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Пульт съёмки</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#121615">
+<link rel="icon" href="icon-192.png">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+:root{
+  --bg:#f5f6f4;--panel:#fff;--ink:#1b2220;--muted:#5d6864;--line:#dde2df;
+  --accent:#1d6b5c;--accent-ink:#ffffff;--soft:#e6f0ec;--warn:#a15c07;--warn-soft:#fbf0de;
+  --good:#2b7a2f;--bad:#c62828;
+  --f-body:"Golos Text",system-ui,"Segoe UI",sans-serif;
+  --f-mono:"JetBrains Mono",ui-monospace,Consolas,monospace;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#121615;--panel:#1a201e;--ink:#e7ecea;--muted:#9aa6a1;--line:#2c3532;
+  --accent:#4fb59e;--accent-ink:#0d1513;--soft:#1f2e2a;--warn:#e6a64a;--warn-soft:#2e2414;
+  --good:#6cc070;--bad:#ef6b6b;color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#121615;--panel:#1a201e;--ink:#e7ecea;--muted:#9aa6a1;--line:#2c3532;
+  --accent:#4fb59e;--accent-ink:#0d1513;--soft:#1f2e2a;--warn:#e6a64a;--warn-soft:#2e2414;
+  --good:#6cc070;--bad:#ef6b6b;color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 var(--f-body);overflow-x:clip;
+  padding:20px max(16px,env(safe-area-inset-right)) 48px max(16px,env(safe-area-inset-left))}
+/* 9:16 — one portrait column; on a wide screen it stays a 9:16 strip in the centre */
+.wrap{max-width:min(980px,calc((100dvh - 68px) * 9 / 16));margin:0 auto;display:grid;gap:18px}
+h1{font-size:24px;font-weight:700;letter-spacing:-.01em;margin:0;line-height:1.2}
+h2{font-size:17px;font-weight:600;margin:0}
+.eb{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:600}
+section{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px 18px;display:grid;gap:12px}
+.sechead{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+/* strict centring rule (07.12): every button, pill and chip */
+.pill,.btn,.big,.ap{display:inline-flex;align-items:center;justify-content:center;line-height:1;padding-block:0;text-box:trim-both cap alphabetic}
+.pill{gap:5px;height:22px;padding-inline:8px;border-radius:99px;background:var(--soft);color:var(--accent);font-size:12px;font-weight:600;white-space:nowrap}
+.pill.warn{background:var(--warn-soft);color:var(--warn)}
+.pill.mute{background:transparent;border:1px solid var(--line);color:var(--muted)}
+.mono{font-family:var(--f-mono);font-variant-numeric:tabular-nums}
+.btn{gap:6px;height:34px;min-width:34px;padding-inline:12px;border-radius:7px;font:600 14px var(--f-body);cursor:pointer;background:var(--accent);color:var(--accent-ink);border:1px solid var(--accent)}
+.btn.ghost{background:transparent;color:var(--accent)}
+button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.btn:active,.big:active,.btn.sent{opacity:.6}
+/* touch exception: the shooting controls are large, same style */
+.big{height:76px;border-radius:7px;cursor:pointer;border:1px solid var(--accent)}
+.shot{flex:1 1 0;background:var(--accent);color:var(--accent-ink);font:700 30px var(--f-body);letter-spacing:.1em}
+.pm{width:56px;flex:none;background:transparent;color:var(--accent);font:600 30px var(--f-body)}
+.fold{display:grid;justify-items:center;gap:6px;min-width:84px}
+.fold b{font:600 34px var(--f-mono);color:var(--warn);line-height:1;font-variant-numeric:tabular-nums}
+.row{display:flex;align-items:center;gap:8px}
+.grid6{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.ap{flex-direction:column;gap:6px;height:80px;border-radius:8px;font:600 13px var(--f-body);cursor:pointer;border:1px solid var(--line);background:var(--bg);color:var(--muted)}
+.ap svg{width:30px;height:30px;flex:none}
+.grid3 .ap{flex-direction:row;gap:10px;height:60px;font-size:14px}
+.grid3 .ap svg{width:26px;height:26px}
+.ap.ord{border-color:var(--warn);color:var(--warn)}
+.ap.sel{border:2px solid var(--accent);color:var(--accent);background:var(--soft)}
+.ap.done{color:var(--good)}
+.tbl{max-height:min(38dvh,420px);overflow:auto;scrollbar-width:thin}
+table{border-collapse:collapse;width:100%;table-layout:fixed;font-size:14px}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+th{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:600;position:sticky;top:0;background:var(--panel)}
+td.num{font:13px var(--f-mono);font-variant-numeric:tabular-nums;color:var(--muted)}
+tr.cat td{color:var(--warn);font-weight:600;padding-top:12px}
+tr.g{cursor:pointer;color:var(--muted)}
+tr.reg td{background:color-mix(in srgb,var(--good) 14%,transparent);color:var(--good);font-weight:600}
+tr.day td{background:color-mix(in srgb,var(--bad) 14%,transparent);color:var(--bad);font-weight:600}
+tr.cur td{box-shadow:inset 0 2px 0 var(--accent),inset 0 -2px 0 var(--accent)}
+.mk{width:17px;height:17px;vertical-align:-3px;margin-right:4px;flex:none}
+.btn .mk{margin:0}
+.fn{font:600 13px var(--f-mono);color:var(--warn);margin-left:6px}
+.now{display:flex;align-items:center;gap:10px}
+.now h2{font-size:24px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.now .pick{display:inline-flex;align-items:center;gap:6px;color:var(--accent);font-size:20px;font-weight:600;line-height:1;white-space:nowrap;flex:none}
+.now .pick svg{width:24px;height:24px;flex:none}
+.log{flex:1;font:13px var(--f-mono);color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+details summary{cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between}
+details summary::-webkit-details-marker{display:none}
+.lg{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:6px 16px;font-size:13px;color:var(--muted);margin-top:12px}
+.lg span{display:flex;align-items:center;gap:8px}
+.sw{display:inline-block;width:14px;height:14px;border-radius:4px;flex:none}
+.logo{height:28px;display:block}
+@media (orientation:landscape) and (min-aspect-ratio:4/3){.wrap{max-width:980px}table{font-size:19px}th{font-size:13px}.tbl{max-height:50dvh}}
+@media (max-width:640px){.lg{font-size:12px}.ap{font-size:11px}.grid3 .ap{font-size:12px}.eb{font-size:10px}.logo{height:22px}.shot{font-size:26px}}
+/* === real «Разведка» panel theme (its own CSS, 02.12): dark card, 4px brand stripe, brand badge, brand pills === */
+header{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px}
+.upd{font:12px var(--f-mono);color:var(--muted);display:inline-flex;align-items:center;gap:10px}
+.upd .on{color:#6fda44}
+.wrap > section{--brand:#94a3b8;--btn-ink:#fff;--brand-lt:var(--brand);background:#121212;border:1px solid #2e2e2e;border-top:4px solid var(--brand);border-radius:16px;color:#f2f2f2;gap:14px;--line:#2e2e2e;--muted:#a5a5a5}
+#list{--brand:#f59e0b;--btn-ink:#121212}
+#ctl{--brand:#14a800;--brand-lt:#6fda44}
+#legend{--brand:#14b8a6;--btn-ink:#062a26}
+.wrap > section h2{display:flex;align-items:center;gap:10px;line-height:1.2}
+.pl-logo{flex:0 0 auto;width:26px;height:26px;border-radius:7px;display:inline-grid;place-items:center;background:var(--brand);color:var(--btn-ink)}
+.pl-logo svg{width:16px;height:16px;display:block}
+.wrap > section .pill{background:transparent;border:1px solid var(--brand-lt);color:#f2f2f2;border-radius:99px;height:24px;padding-inline:12px;font-size:12px;font-weight:600}
+.wrap > section .pill.mute{border-color:#555;color:#bdbdbd}
+.wrap > section .btn{background:var(--brand);border:1px solid var(--brand);color:var(--btn-ink);border-radius:99px;padding-inline:16px;font-weight:700}
+.wrap > section .btn.ghost{background:transparent;color:var(--brand-lt);border-color:var(--brand-lt)}
+.wrap > section th{background:#121212}
+.big{border-radius:16px}
+.shot{background:var(--brand);border-color:var(--brand);color:#fff;font-weight:800}
+.pm{border-color:var(--brand-lt);color:var(--brand-lt)}
+.ap{background:#1d1d1d;border-color:#2e2e2e;border-radius:16px;color:#a5a5a5}
+.ap.ord{border-color:#f59e0b;color:#f59e0b}
+.ap.sel{border:2px solid var(--brand-lt);color:var(--brand-lt);background:rgb(111 218 68/.10)}
+.ap.done{color:#6fda44}
+.now .pick{color:#6fda44}
+tr.cur td{box-shadow:inset 0 2px 0 #6fda44,inset 0 -2px 0 #6fda44}
+tr.cat td{color:#f59e0b}
+.fn,.fold b{color:#f59e0b}
+/* 12.12 user: sizes, shapes and ratios from «Разведка»; every icon and label centred */
+h1{font-size:24px}
+.wrap > section h2{font-size:19px}
+.now h2{font-size:22px}
+.now .pick{font-size:19px;font-weight:700}
+.wrap > section .btn{height:40px;padding-inline:20px;font-size:15px}
+.big{border-radius:99px}
+.shot{height:76px;font-size:28px;letter-spacing:.08em}
+.pm{width:76px;font-size:28px}
+.fold{min-width:76px}
+.fold b{font-size:34px}
+.ap{justify-content:center;align-items:center;text-align:center}
+.ap span{display:block;line-height:1;text-box:trim-both cap alphabetic}
+.voice{margin-left:auto}
+.wrap > section .voice.on{background:var(--brand-lt);color:#121212}
+.lg{margin-top:0}
+.log:empty{display:none}
+.row.end{justify-content:flex-end}
+/* 12.12 b: SHOT half height and a third narrower, control panel 25 % lower, white secondary buttons, header: status left / title centre */
+header.top{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px}
+header.top .upd{justify-self:start}
+header.top h1{text-align:center;white-space:nowrap}
+header.top .lw{justify-self:end}
+.shotrow{display:grid;grid-template-columns:40% 1fr;align-items:center;gap:12px}
+.foldgrp{display:flex;align-items:center;justify-content:center;gap:12px}
+.big{display:flex;align-items:center;justify-content:center;padding:0;line-height:1}
+.shot{height:44px;width:100%;font-size:20px;letter-spacing:.08em}
+.shot span{display:block;line-height:1;transform:translateY(.04em)}
+.pm{width:44px;height:44px}
+.pm svg{width:20px;height:20px;display:block}
+.fold{min-width:64px;display:flex;align-items:center;justify-content:center}
+.fold b{font-size:28px;line-height:1;display:block}
+.ap{height:60px;gap:5px}
+.ap svg{width:24px;height:24px}
+.grid3 .ap{height:46px}
+.grid3 .ap svg{width:22px;height:22px}
+.wrap > section .btn.ghost{color:#f2f2f2}
+.wrap > section .btn.ghost .mk{color:#f2f2f2}
+.btn{display:inline-flex;align-items:center;justify-content:center;line-height:1}
+.btn .mk{display:block;margin:0}
+#ctl{gap:10px}
+.now{min-height:40px}
+header.top .upd{display:block;white-space:nowrap}
+@media (max-width:640px){header.top{grid-template-columns:1fr 1fr;grid-template-areas:"s l" "t t"}header.top .upd{grid-area:s}header.top .lw{grid-area:l}header.top h1{grid-area:t;font-size:22px}header.top .upd{font-size:11px}header.top .logo{height:20px}}
+/* 12.12 c: SHOT · Голос · − 101 + in one line */
+.shotrow{grid-template-columns:minmax(0,1fr) auto auto;gap:10px}
+.wrap > section .voice.big2{height:44px;margin:0}
+.foldgrp{gap:8px}
+.shotrow{grid-template-columns:40% auto auto;justify-content:space-between}
+@media (max-width:640px){.wrap > section .voice.big2{width:44px;padding:0;font-size:0;gap:0;border-radius:99px}.wrap > section .voice.big2 .mk{width:20px;height:20px}}
+/* 12.12 d: true vertical centring of SHOT, centred name row, even gaps, press feedback */
+.shot span{transform:none;text-box:trim-both cap alphabetic;line-height:1}
+.now{justify-content:center;min-height:0}
+#ctl{gap:16px}
+#aps2{margin-top:-8px}
+@keyframes hit{0%{transform:scale(1)}35%{transform:scale(.93);filter:brightness(1.6)}100%{transform:scale(1);filter:none}}
+.hit{animation:hit .22s ease-out}
+.shot.ok{background:#6fda44;color:#0b2a05}
+@media (prefers-reduced-motion:reduce){.hit{animation:none;filter:brightness(1.5)}}
+/* 12.12 e: name larger, 3x gap to the buttons, centred in the free space (48 px above and below) */
+.now{margin:32px 0 32px}
+#ctl .now h2{font-size:30px}
+.now .pick{font-size:26px}
+.now .pick svg{width:30px;height:30px}
+.now .pl-logo{width:32px;height:32px}
+.now .pl-logo svg{width:19px;height:19px}
+/* 12.12 f: white 101 and names, round undo after Тренеры, list & legend fold on header, name row higher */
+.fold b{color:#f2f2f2}
+tr.g td:nth-child(2){color:#f2f2f2}
+.iconrow2{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;margin-top:-8px}
+#aps2{margin-top:0}
+.wrap > section .btn.undo{width:46px;height:46px;min-width:46px;padding:0;border-radius:99px}
+.btn.undo .mk{width:20px;height:20px}
+.log{min-height:0}
+.foldable > .sechead{cursor:pointer;user-select:none}
+.chev{color:#a5a5a5;font-size:14px;line-height:1;transition:transform .15s;margin-left:8px}
+.foldable.folded .chev{transform:rotate(-90deg)}
+.foldable.folded > :not(.sechead){display:none}
+#list .sechead{flex-wrap:nowrap}
+#list .sechead .pill{margin-left:auto}
+#legend .sechead .chev{margin-left:auto}
+.now{margin:16px 0 48px}
+/* 12.12 g: name in its own blue panel, ordered apparatus white, iPhone-style emoji marks, table fills the screen */
+#who{--brand:#0a66c2;--brand-lt:#70b5f9;padding:14px 18px}
+#who .now{margin:0}
+#who .pl-logo{background:#0a66c2;color:#fff}
+#ctl{gap:16px}
+tr.reg td:nth-child(n+3),tr.day td:nth-child(n+3){color:#f2f2f2}
+.em{display:inline-block;font-size:15px;line-height:1;margin-right:5px;vertical-align:-1px;font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif}
+.lg .em{width:16px;text-align:center;margin-right:0}
+body{padding-bottom:20px;min-height:100dvh}
+.wrap{display:flex;flex-direction:column;height:calc(100dvh - 40px);min-height:620px}
+.wrap > *{flex:none}
+#list{flex:1 1 auto;display:flex;flex-direction:column;min-height:0}
+#list .tbl{flex:1 1 0;max-height:none;min-height:140px}
+#list.folded{flex:none}
+@media (orientation:landscape) and (min-aspect-ratio:4/3){#list .tbl{max-height:none}}
+/* 12.12 h: header — status, title and logo share one centre line (text trimmed to cap height) */
+header.top{align-items:center}
+header.top h1,header.top .upd{text-box:trim-both cap alphabetic;line-height:1;margin:0}
+header.top .lw,header.top .logo{display:block}
+/* 12.12 i: not registered — name and apparatus dark grey, barely visible */
+tr.g:not(.reg):not(.day) td{color:#4a4f4d}
+tr.g:not(.reg):not(.day) td:nth-child(2){color:#4a4f4d}
+.vid{display:inline-block;font-size:20px;line-height:1;margin-left:12px;vertical-align:-3px;font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif}
+/* 12.12 j: every item in a table cell on one centre line (mark, word, camera, folder) */
+.cell{display:inline-flex;align-items:center;vertical-align:middle;max-width:100%}
+.cell .t{line-height:1;text-box:trim-both cap alphabetic}
+.cell .em{margin:0 6px 0 0;vertical-align:0;line-height:1;display:block}
+.cell .vid{margin:0 0 0 12px;vertical-align:0;line-height:1;display:block}
+.cell .fn{margin-left:8px;line-height:1;text-box:trim-both cap alphabetic}
+/* 12.12 l: blank line under legend title */
+#legend .lg{margin-top:22px}
+/* 12.12 m: № white for registered; three counters in the list header */
+tr.reg td.num,tr.day td.num{color:#f2f2f2}
+#list .sechead{flex-wrap:wrap;row-gap:10px}
+#list .sechead .pills{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-left:auto}
+#list .sechead .pills .pill{margin:0}
+#list .sechead .pills .pill:not(.warn){border-color:#3a3f3d;color:#d6d6d6}
+/* 12.12 n: counters always on the title line */
+#list{container-type:inline-size}
+#list .sechead{flex-wrap:nowrap}
+#list .sechead h2{flex:none;white-space:nowrap}
+#list .sechead .pills{flex-wrap:nowrap;min-width:0}
+#list .sechead .pills .pill{white-space:nowrap}
+@container (max-width:620px){#list .sechead .pills{gap:5px}#list .sechead .pills .pill{font-size:11px;padding-inline:8px;height:24px}#list .sechead h2{font-size:17px}}
+#list .sechead .pills .pill{flex:none}
+#list .sechead{gap:10px}
+@container (max-width:620px){#list .sechead .pills .pill{font-size:10.5px;padding-inline:7px}#list .sechead h2{font-size:15px;gap:8px}#list .sechead .pl-logo{width:22px;height:22px}}
+/* 12.12 o: heading text centred on the badge by cap height */
+.sechead h2{display:flex;align-items:center}
+.sechead h2 .ht,#cname,.now .pick span{display:block;line-height:1;text-box:trim-both cap alphabetic}
+.now{align-items:center}
+/* 12.12 p: pills and chevron — content exactly centred */
+.wrap > section .pill{display:inline-flex;align-items:center;justify-content:center}
+.pill .t{display:block;line-height:1;text-box:trim-both cap alphabetic}
+.chev{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;font-size:0}
+.chev svg{display:block}
+/* 12.12 q: tiles and buttons — label trimmed to cap height so the icon+label group is truly centred */
+.ap span,.btn .t{display:block;line-height:1;text-box:trim-both cap alphabetic}
+.fold b{display:block;line-height:1;text-box:trim-both cap alphabetic}
+/* 12.12 r: header as a panel with a violet top edge (#8b5cf6, as «Идеи» in Разведка); table headings white */
+header.top{background:#121212;border:1px solid #2e2e2e;border-top:4px solid #8b5cf6;border-radius:16px;padding:12px 18px;align-items:center}
+#list th{color:#f2f2f2}
+/* 12.12 s: selected-row lines in the row's own colour, full brightness */
+tr.cur.day td{box-shadow:inset 0 2px 0 #ef6b6b,inset 0 -2px 0 #ef6b6b}
+tr.cur:not(.reg):not(.day) td{box-shadow:inset 0 2px 0 #a5a5a5,inset 0 -2px 0 #a5a5a5}
+/* 12.12 t: undo outlined red */
+.wrap > section .btn.undo{border-color:#ef6b6b;color:#f2f2f2}
+/* ===== рабочая версия: статус сети, меню, сверка часов ===== */
+header.top #net.off{color:#ef6b6b}
+.overlay{position:fixed;inset:0;z-index:50;background:rgb(0 0 0/.72);display:grid;place-items:center;padding:16px}
+.overlay[hidden]{display:none}
+.overlay .card{width:min(520px,100%);background:#121212;border:1px solid #2e2e2e;border-top:4px solid #8b5cf6;border-radius:16px;padding:18px;display:grid;gap:16px;color:#f2f2f2}
+.overlay .card h2{display:flex;align-items:center;gap:10px;margin:0;font-size:19px}
+.overlay .card h2 .ht{display:block;line-height:1;text-box:trim-both cap alphabetic}
+.overlay .pl-logo{background:#8b5cf6;color:#fff}
+.overlay .row{display:flex;flex-wrap:wrap;gap:8px}
+.overlay .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:40px;padding:0 20px;border-radius:99px;font:700 15px var(--f-body);background:#8b5cf6;border:1px solid #8b5cf6;color:#fff;cursor:pointer}
+.overlay .btn.ghost{background:transparent;color:#f2f2f2;border-color:#b89dff}
+.overlay .btn .t{display:block;line-height:1;text-box:trim-both cap alphabetic}
+.overlay .lbl{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:#a5a5a5;font-weight:600}
+.overlay .mnote,#minfo{font-size:12px;color:#a5a5a5;font-family:var(--f-mono);line-height:1.5}
+#clock{background:#000;z-index:60;cursor:pointer}
+#clock .ck{display:grid;justify-items:center;gap:18px;color:#fff;text-align:center}
+#ctime{font:600 clamp(64px,19vw,180px)/1 var(--f-mono);letter-spacing:-.02em}
+#cms{font:600 clamp(28px,7vw,64px)/1 var(--f-mono);color:#f59e0b}
+#clock .hint{font-size:15px;color:#a5a5a5}
+header.top .upd{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+header.top h1{white-space:nowrap}
+@container (max-width:620px){#list .sechead .sx{display:none}}
+@container (max-width:620px){#list .sechead{gap:6px}#list .sechead .chev{width:16px;flex:none}#list .sechead h2{gap:7px}}
+/* 12.12 шапка: всегда одна строка, название мельче, сеть — только лампочка */
+header.top{grid-template-columns:1fr auto 1fr!important;grid-template-rows:auto!important;column-gap:10px}
+header.top .upd{grid-column:1!important;grid-row:1!important;justify-self:start}
+header.top h1{grid-column:2!important;grid-row:1!important;font-size:clamp(14px,3vw,22px)!important}
+header.top .lw{grid-column:3!important;grid-row:1!important;justify-self:end}
+header.top .logo{max-width:min(110px,20vw);height:auto}
+header.top #net{color:#6fda44}header.top #net.off{color:#ef6b6b}
+
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="upd"><span id="net" class="on">● онлайн</span> · <span id="cnt">0 снято</span></div>
+    <h1 id="ttl">Пульт съёмки</h1>
+    <div class="lw" id="logoBtn" role="button" tabindex="0" aria-label="Меню" style="cursor:pointer"><img class="logo" alt="motion shots" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAKoAAAAuBAMAAABKeZ9/AAAAMFBMVEUAAAD/awD/agBgYGj4+Pf/aQD/aQBbW2FbW2P///////+NjZGVlZmjo6X///+urq/XiHM6AAAAEHRSTlMA8xv9FVqeKFqeXt2hYNgntk25SAAABTFJREFUeNqtl09sFFUcxz/zOrNAC90Z3BIN/pmuFDQSHTPcCnFqhsS0pW4JJVEPtkQOGg+cRBMTG8PJExouYEJqsqItDUyyxZi01RHagwHDkkCigGXBoAlFOgSE2pnteJjtsikDMWHead68N5/3e9/3+/3ebySilv7lEtKzfS6JtLoK9NTllU/wp3WlRGItffvCuAeUT/6YHBR/bMwCYMtoMUGquaBnMJ4IUABo1e7SxuSMvVCosjp/TMpW+bKqL/S/L1uPzMzqMrBsdknVoYJnHDV2JlMtfozbCX2q5nm+BLS0BQKW3FhdY9+ueGFf8sT1V+P8fUaveQbA4LaAzd/fMO5NO377gTtzYt5JsTNl5N27ltVuaVnsPBWsMAbrK6XFK5xZnxG8tou7ePfplRU9umjRgZatOlnQzziIliyIrNiqA4geHZ3sVkD0ZBE6gpYslx4LkE+YpmmuuKfsKQBSWp+2sltr0lmraU00a1qPpotuTcuR0vq0HQDdWpPevKpP24Ho07Sc0LSmtdoqnawudf4FwOcbq9QNAM0V69NX3nbgFcklcz2dmgZ5utkD5RqINKQlD+TptdMg/51GesXl9QEQ30Rff2jVKAhAt4qcwVjjtGU4fpZuCVoVzQp06FZ9oI62bSWDNgvRKmtWoFuKqkqWC4iK2Hc/XiStcvAqrb+Drxy5YFHiRgnhtE+NYKAcvApQRh0H+UgRnI6pEeYJp5DPlCqxtXQQ2P1kxdqIboToFAEjiLJwcbXyBx5lMEJWKwC5oy+iloE6XMCgjOtblYg98NHLQHndqXJtAJTxlVIdRRWgXHGaYmUIgPlJJgGMhVEVLueO6oBg6acNt/ph+eA60wO4WaOuFJkedUIwkKN1QkCctyThdFWdtQg8PYkBCGa/akQFnvt2uQGsEFVzwyhOsmudLl8pGZQ5nu1QoqAE1uw45kcGhLya7VCuOF3in2AhZ5UaMYD3n5dVIFQAhNOFAb7COX9mWnF1oEwunHGDK05XJMILRxuUaC/l3NEZtxOQgygVCA9073EI+wMXYGZ5jbQ6pYs56CwRojI/CUpjVZ9z0FkHwumanwTlB/ACkJ2KD2inj4FU8dNilIMyLmctpI3M/2S3HUTexITK+YxdXyLjMtEInM/YP5TtIhmXixm7voRdnM/YDVH6ag3LBdM0N0XQFYlcXDKzG2r7N35Ohlppu08ApH/aA7Bk1yNS3QogOqRTv0V3uPZI0JAtJ03TNE3DAgjGrKTubftiwTTNcY9PLsaULrYNIOftqGfZdt6mvbq4bC0MLbq5x9YcKMIHq09uLD1h3DfhvSELwDsEQH1vPd4A71SH23sXhu6rXQq/AoZYs2f9/TuZfis/eGC/tSocHJL30evlUDnAG/bgvqH6/OA+/rXUuSErjsqGvTBrNsdWr6MpS1a3W5KV3wyenEvdUeZo2tnWE9qptlWo2z3lmhtLvflZPxhn43ykG3y1F2fOH+0Zljt7nFBVhqd7lZCvO/Lfbe/tJaUMxyoAhf391L0be5hDTjBNGgep02VOcXaGh7dJ1sDh0dGO0dt5nzSH8w+gMtK+l1teDHTkuuNoDKiqwxyp4TH/y4GG1Jx/502PYb/ek0Bt+O6BsVWXzvefjqEeCibuyP6oT2CPMecwYbl35UAe2z525IvgUCD7XxJMPLQ2bn1o8dq+6KTt//d3UDA3JRRa9+4Tbj7FnT0k3lYUzNazyWO3FMyNXvLYcsEcT56KZRpJaLCoVl6+jmUjatK2psMLrQl413+uCMJ8u2JSEQAAAABJRU5ErkJggg=="></div>
+  </header>
+
+  <section id="list" class="foldable">
+    <div class="sechead">
+      <h2><span class="pl-logo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></svg></span><span class="ht">Список съёмки</span></h2>
+      <span class="pills"><span class="pill warn"><span class="t" id="left">осталось снять: 0</span></span><span class="pill"><span class="t" id="skip">пропускаем: 0</span></span><span class="pill"><span class="t" id="rest">осталось всего: 0</span></span></span><span class="chev" aria-hidden="true"><svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+    </div>
+    <div class="tbl">
+      <table>
+        <colgroup><col style="width:38px"><col><col style="width:30%"><col style="width:32%"></colgroup>
+        <thead><tr><th>№</th><th>Гимнастка</th><th>Вид 1 · папка</th><th>Вид 2 · папка</th></tr></thead>
+        <tbody id="tb"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="who">
+    <div class="now"><span class="pl-logo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></span><h2 id="cname"></h2><span class="pick" id="csel"></span></div>
+  </section>
+
+  <section id="ctl">
+    <div class="shotrow">
+      <button class="big shot" id="shot" type="button"><span>SHOT</span></button>
+      <button type="button" class="btn ghost voice big2" id="voice"><svg class="mk" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><span class="t">Голос</span></button>
+      <div class="foldgrp">
+        <button class="big pm" id="minus" type="button" aria-label="Папка минус один"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button>
+        <div class="fold"><b id="fold">101</b></div>
+        <button class="big pm" id="plus" type="button" aria-label="Папка плюс один"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5v14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button>
+      </div>
+    </div>
+    <div class="grid6" id="aps"></div>
+    <div class="iconrow2"><div class="grid3" id="aps2"></div><button class="btn ghost undo" id="undo" type="button" aria-label="Отменить последний SHOT"><svg class="mk" viewBox="0 0 32 32" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M11 8L6 13l5 5M6 13h14a6 6 0 0 1 0 12h-3"/></svg></button></div>
+    <div class="log" id="log"></div>
+  </section>
+
+  <section id="legend" class="foldable">
+    <div class="sechead"><h2><span class="pl-logo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5h.01"/></svg></span><span class="ht">Что означают цвета</span></h2><span class="chev" aria-hidden="true"><svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span></div>
+      <div class="lg">
+        <span><span class="sw" style="background:color-mix(in srgb,var(--good) 40%,transparent)"></span>зарегистрировалась заранее</span>
+        <span><span class="sw" style="background:color-mix(in srgb,var(--bad) 40%,transparent)"></span>зарегистрировалась в день соревнований</span>
+        <span><span class="sw" style="border:1px solid var(--line)"></span>не регистрировалась</span>
+        <span><span class="em">✅</span>вид заказан</span>
+        <span><span class="em">❌</span>вид не заказан</span>
+        <span><span class="sw" style="border:2px solid var(--warn)"></span>заказанный вид · оранжевое число — папка</span>
+        <span><span class="sw" style="border:2px solid var(--accent)"></span>выбрано сейчас</span>
+        <span><span class="sw" style="background:var(--good)"></span>вид уже снят</span>
+      </div>
+  </section>
+</div>
+
+<div class="overlay" id="menu" hidden>
+  <div class="card" role="dialog" aria-label="Меню пульта">
+    <h2><span class="pl-logo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/></svg></span><span class="ht">Меню</span></h2>
+    <div class="lbl">Соревнование</div>
+    <div class="row" id="mevents"></div>
+    <div class="lbl">День соревнований</div>
+    <div class="row" id="mdays"></div>
+    <div class="row">
+      <button type="button" class="btn" id="mclock"><span class="t">🕒 Сверка часов</span></button>
+      <button type="button" class="btn ghost" id="mrefresh"><span class="t">Обновить список</span></button>
+    </div>
+    <div id="minfo"></div>
+    <div class="row"><button type="button" class="btn ghost" id="mclose"><span class="t">Закрыть</span></button></div>
+  </div>
+</div>
+<div class="overlay" id="clock" hidden>
+  <div class="ck">
+    <div><span id="ctime">00:00:00</span><span id="cms">.0</span></div>
+    <div class="hint" id="cfold"></div>
+    <div class="hint">Сфотографируй этот экран камерой · нажми, чтобы закрыть</div>
+  </div>
+</div>
+
+<script>
+{
+const S='fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"';
+const CLUB='<circle cx="0" cy="-12.6" r="1.9"/><path d="M-.8 -10.7V1.5M.8 -10.7V1.5"/><path d="M-.8 1.5C-.8 3 -3.3 4 -3.3 7.5L-3 12.2C-3 13.4 3 13.4 3 12.2L3.3 7.5C3.3 4 .8 3 .8 1.5"/><path d="M-3.3 7.6H3.3M-3.2 9.6H3.2"/>';
+const SV={
+ "Обруч":'<circle cx="16" cy="16" r="12" '+S+'/>',
+ "Мяч":'<g '+S+'><circle cx="16" cy="16" r="12"/><path d="M8.5 13 A8 8 0 0 1 13 8.3"/></g><circle cx="20.5" cy="21" r="1.4" fill="currentColor"/>',
+ "Булавы":'<g '+S+' stroke-width="1.6"><g transform="translate(16 11) rotate(-30) translate(0 4)">'+CLUB+'</g><g transform="translate(16 11) rotate(30) translate(0 4)">'+CLUB+'</g></g>',
+ "Лента":'<line x1="21" y1="4.5" x2="29.5" y2="1" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><circle cx="29.5" cy="1.2" r="0.9" fill="currentColor"/><path d="M21 4.5 C 12 3.5, 4 6.5, 7 10 C 10 13, 24 11, 24 14.5 C 24 18.5, 6 16.5, 5 20.5 C 4 24.5, 20 23, 24 25 C 27 26.5, 22 30, 12 30 C 7 30, 3 29, 2 28" '+S+'/>',
+ "Групповые":'<g '+S+' stroke-width="1.7"><circle cx="11" cy="8" r="2.4"/><circle cx="21" cy="8" r="2.4"/><path d="M7 15.5 Q11 11 15 15.5"/><path d="M17 15.5 Q21 11 25 15.5"/><circle cx="6" cy="15.5" r="2.7"/><circle cx="16" cy="15" r="2.7"/><circle cx="26" cy="15.5" r="2.7"/><path d="M1.5 27 Q6 19 10.5 27"/><path d="M11.5 27 Q16 18.5 20.5 27"/><path d="M21.5 27 Q26 19 30.5 27"/></g>',
+ "Тренеры":'<g '+S+'><circle cx="11" cy="8.5" r="4"/><path d="M3 28v-3a6.5 6.5 0 0 1 6.5-6.5h3"/><rect x="17" y="12" width="11" height="15" rx="2"/><path d="M20 12v-1.5h5V12M20 17h5M20 20.5h5M20 24h3"/></g>'
+};
+Object.assign(SV,{
+ "Скакалка":'<g '+S+' stroke-width="1.7"><path d="M16 15.5C9 12 8 3 15 2.5C22 2 23 11 16 15.5C9 20 8.5 29.5 16 29.5C23.5 29.5 23 20 16 15.5Z"/><path d="M16 13C11.5 10.5 11 5 15.3 4.8C19.6 4.6 20.3 10 16 13M16 18C11.5 21 11.5 27 16 27C20.5 27 20.5 21 16 18"/><path d="M14.6 24.5l2.8 1.6M15 22.8l2.6 1.5"/></g>',
+ "БП":'<g '+S+'><circle cx="16" cy="9" r="4.5"/><path d="M7 28v-2.5a6.5 6.5 0 0 1 6.5-6.5h5a6.5 6.5 0 0 1 6.5 6.5V28"/></g>',
+ "Награждение":'<g '+S+'><path d="M10 5h12v7a6 6 0 0 1-12 0z"/><path d="M10 7.5H6.5a3.5 3.5 0 0 0 4 5.2M22 7.5h3.5a3.5 3.5 0 0 1-4 5.2M16 18v5M11 27h10M13 23h6v4"/></g>'});
+// ===== Рабочая версия пульта (12.12) — данные из Google-скрипта, офлайн, очередь нажатий =====
+const CHK='<span class="em">✅</span>',XX='<span class="em">❌</span>';
+const A1=["Обруч","Мяч","Булавы","Лента","Скакалка","БП"],EX=["Награждение","Групповые","Тренеры"];
+// кнопки по-русски, в данных — как в протоколе (укр.)
+const U2D={"Обруч":"Обруч","Мяч":"М'яч","Булавы":"Булави","Лента":"Стрічка","Скакалка":"Скакалка","БП":"БП"};
+const D2U={};Object.keys(U2D).forEach(k=>D2U[U2D[k]]=k);
+const $=id=>document.getElementById(id);
+const LS={get:(k,d)=>{try{const v=localStorage.getItem('pult:'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set:(k,v)=>{try{localStorage.setItem('pult:'+k,JSON.stringify(v))}catch(e){}}};
+const DEV=LS.get('dev')||(()=>{const d='dev-'+Math.random().toString(36).slice(2,8);LS.set('dev',d);return d})();
+const uid=()=>Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,8);
+const pad=n=>String(n).padStart(2,'0');
+const stamp=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}.${String(d.getMilliseconds()).padStart(3,'0')}`;
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+// ---- настройки: ссылка вида …/#api=<id>&k=<ключ>&e=RK26 ----
+(function(){const h=new URLSearchParams(location.hash.slice(1));if(h.get('k')){const c=LS.get('cfg',{});['api','k','e'].forEach(x=>{if(h.get(x))c[x]=h.get(x)});LS.set('cfg',c);history.replaceState(null,'',location.pathname+location.search)}})();
+const cfg=LS.get('cfg',{});
+const EV=(cfg.e||'RK26').toUpperCase();
+const API=cfg.api?`https://script.google.com/macros/s/${cfg.api}/exec`:'';
+
+// ---- состояние ----
+let L=LS.get('list:'+EV,null);          // {name,days,rows,updated}
+let day=LS.get('day:'+EV,null);
+let st=null;                             // состояние дня
+let G=[],R=[],sel='БП',cur=0;
+let online=navigator.onLine,lastSync=null,syncing=false;
+const key=g=>[g.day,g.sur,g.name,g.year].join('|');
+function loadDay(){
+ st=LS.get(`st:${EV}:${day}`,{folder:101,cur:0,sel:null,done:{},hist:[]});
+ G=(L?L.rows:[]).filter(g=>g.day===day);
+ R=[];let blk=null;G.forEach(g=>{const b=(g.time?g.time+' · ':'')+g.block;if(b!==blk){R.push({cat:b});blk=b}R.push(g)});
+ cur=Math.min(st.cur||0,Math.max(0,G.length-1));
+ sel=st.sel||(G[cur]?def(G[cur]):'БП');
+}
+const save=()=>{st.cur=cur;st.sel=sel;LS.set(`st:${EV}:${day}`,st)};
+const Q=()=>LS.get('q:'+EV,[]),setQ=q=>LS.set('q:'+EV,q);
+const doneOf=g=>st.done[key(g)]||{};
+function vlist(g){const d=doneOf(g);let v=g.vids.filter(x=>x!=='вид');Object.keys(d).forEach(x=>{if(!v.includes(x))v.push(x)});if(!v.length)v=['вид'];return v}
+function def(g){if(!g)return'БП';const d=doneOf(g);const c=(g.ord.length?g.ord:[]).concat(g.vids).filter(x=>x!=='вид'&&!d[x]);const v=c[0]||g.vids.find(x=>x!=='вид')||(U2D[sel]?U2D[sel]:'БП');return D2U[v]||'БП'}
+const ic=v=>`<svg viewBox="0 0 32 32" aria-hidden="true">${SV[v]||''}</svg>`;
+function vc(g,k){const v=vlist(g)[k];if(!v)return'';const f=doneOf(g)[v];let s='';
+ if(g.st&&v!=='вид')s=g.ord.includes(v)?CHK:XX;
+ s+='<span class="t">'+esc(v)+'</span>'+(g.vid.includes(v)?'<span class="vid">🎥'+(g.fmt||'')+'</span>':'');if(f)s+=`<span class="fn">${f}</span>`;return '<span class="cell">'+s+'</span>'}
+const left=x=>x.st&&x.ord.some(v=>!doneOf(x)[v]);
+
+function draw(){
+ const ex=EX.includes(sel);let i=0;
+ $('ttl').textContent=L?`${L.name} · ${EV}`:'Пульт съёмки';
+ const lt=document.querySelector('#list .ht');if(lt)lt.innerHTML='Список<span class="sx"> съёмки</span>'+(L&&L.days&&L.days.length>1?' · '+day:'');
+ $('tb').innerHTML=R.map(r=>{
+  if(r.cat!=null&&!r.sur)return `<tr class="cat"><td colspan="4">${esc(r.cat)}</td></tr>`;
+  const gi=G.indexOf(r);i++;
+  return `<tr class="g${r.st?' '+r.st:''}${gi==cur&&!ex?' cur':''}" data-i="${gi}"><td class="num">${i}</td><td>${esc(r.sur+' '+r.name)}</td><td>${vc(r,0)}</td><td>${vc(r,1)}</td></tr>`}).join('')||
+  `<tr><td colspan="4" style="padding:22px 8px;color:#a5a5a5">${API?'Список ещё не загружен — нужен интернет один раз.':'Пульт не подключён: откройте ссылку подключения, которую прислал Claude.'}</td></tr>`;
+ const g=G[cur];
+ $('cname').textContent=ex||!g?'':g.sur+' '+g.name+' ·';
+ $('csel').innerHTML=ic(sel)+'<span>'+sel+'</span>';
+ const d=g?doneOf(g):{},o=g?g.ord:[];
+ $('aps').innerHTML=A1.map(v=>{const dv=U2D[v];return `<button type="button" class="ap${v==sel?' sel':(!ex&&d[dv]?' done':(!ex&&o.includes(dv)?' ord':''))}" data-v="${v}">${ic(v)}<span>${v}</span></button>`}).join('');
+ $('aps2').innerHTML=EX.map(v=>`<button type="button" class="ap${v==sel?' sel':''}" data-v="${v}">${ic(v)}<span>${v}</span></button>`).join('');
+ $('fold').textContent=st.folder;
+ const n=st.hist.length,q=Q().length;
+ $('cnt').textContent=n+' снято'+(q?` · ⏳ ${q}`:'');
+ $('net').textContent='●';$('net').title=online?'онлайн':'без сети';$('net').className=online?'on':'off';
+ $('left').textContent='осталось снять: '+G.filter(left).length;
+ let k=0;for(let j=cur;j<G.length;j++){if(left(G[j]))break;k++}
+ $('skip').textContent='пропускаем: '+k;
+ $('rest').textContent='осталось всего: '+Math.max(0,G.length-cur);
+ save();
+}
+function toCur(){const row=document.querySelector('tr.cur');if(row)row.scrollIntoView({block:'nearest'})}
+
+// ---- нажатия ----
+$('tb').addEventListener('click',e=>{const tr=e.target.closest('tr[data-i]');if(!tr)return;cur=+tr.dataset.i;sel=def(G[cur]);draw()});
+const pickAp=e=>{const b=e.target.closest('[data-v]');if(!b)return;sel=b.dataset.v;draw()};
+$('aps').addEventListener('click',pickAp);$('aps2').addEventListener('click',pickAp);
+$('minus').addEventListener('click',()=>{st.folder=Math.max(1,st.folder-1);draw()});
+$('plus').addEventListener('click',()=>{st.folder++;draw()});
+function push(t){const q=Q();q.push(t);setQ(q);sync()}
+$('shot').addEventListener('click',()=>{
+ const ex=EX.includes(sel),g=G[cur];if(!ex&&!g)return;
+ const dv=ex?sel:U2D[sel],now=new Date();
+ const t={id:uid(),kind:'shot',t:stamp(now),day,folder:st.folder,vid:dv,dev:DEV};
+ if(!ex)Object.assign(t,{g:g.sur+' '+g.name,year:g.year,cat:g.cat,block:g.block,i:cur+1});
+ st.hist.push({id:t.id,cur,sel,folder:st.folder,k:ex?null:key(g),prev:ex?null:(doneOf(g)[dv]||null)});
+ if(st.hist.length>400)st.hist.shift();
+ $('log').textContent=`${stamp(now).slice(11,19)} · папка ${st.folder} · ${sel}${ex?'':' · '+g.sur+' '+g.name}`;
+ if(!ex){(st.done[key(g)]=st.done[key(g)]||{})[dv]=st.folder;cur=Math.min(cur+1,G.length-1)}
+ push(t);
+ const f=st.folder;st.folder++;sel=ex?sel:def(G[cur]);draw();toCur();
+ const sp=$('shot').querySelector('span');sp.textContent='✓ '+f;$('shot').classList.add('ok');setTimeout(()=>{sp.textContent='SHOT';$('shot').classList.remove('ok')},700);
+});
+$('undo').addEventListener('click',()=>{const h=st.hist.pop();if(!h)return;
+ cur=h.cur;sel=h.sel;st.folder=h.folder;
+ if(h.k){const dv=U2D[h.sel];const d=st.done[h.k]||{};if(h.prev)d[dv]=h.prev;else delete d[dv];st.done[h.k]=d}
+ const q=Q(),i=q.findIndex(x=>x.id===h.id);
+ if(i>=0){q.splice(i,1);setQ(q)}else push({id:uid(),kind:'undo',ref:h.id,t:stamp(new Date()),day,dev:DEV});
+ $('log').textContent='Отменено: папка '+h.folder+' · '+h.sel;draw();toCur()});
+
+// ---- сеть: список и отправка ----
+async function getList(){
+ if(!API||!navigator.onLine)return;
+ try{const r=await fetch(`${API}?a=list&e=${EV}&k=${encodeURIComponent(cfg.k)}`,{cache:'no-store'});const j=await r.json();
+  if(!j.ok)throw new Error(j.err);
+  L={name:j.name,days:j.days,rows:j.rows,updated:j.updated};LS.set('list:'+EV,L);
+  if(!day||!L.days.includes(day))pickDefaultDay();
+  const k=G[cur]&&key(G[cur]);loadDay();const ni=G.findIndex(g=>key(g)===k);if(ni>=0)cur=ni;
+  online=true;draw();
+ }catch(e){online=false;draw()}
+}
+async function sync(){
+ if(!API||syncing)return;const q=Q();if(!q.length){return}
+ syncing=true;
+ try{const r=await fetch(`${API}?k=${encodeURIComponent(cfg.k)}`,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({a:'log',e:EV,taps:q.slice(0,50)})});
+  const j=await r.json();if(!j.ok)throw new Error(j.err);
+  const ok=new Set(j.saved||[]);setQ(Q().filter(x=>!ok.has(x.id)));online=true;lastSync=new Date();
+ }catch(e){online=false}
+ syncing=false;draw();if(online&&Q().length)setTimeout(sync,300);
+}
+function pickDefaultDay(){if(!L||!L.days.length)return;const t=new Date(),td=pad(t.getDate())+'.'+pad(t.getMonth()+1);day=L.days.includes(td)?td:L.days[0];LS.set('day:'+EV,day)}
+window.addEventListener('online',()=>{online=true;sync();getList()});
+window.addEventListener('offline',()=>{online=false;draw()});
+setInterval(()=>{sync();},15000);
+setInterval(()=>{getList()},60000);
+
+// ---- меню (тап по логотипу) ----
+function openMenu(){
+ const days=(L&&L.days)||[];
+ $('mdays').innerHTML=days.map(d=>`<button type="button" class="btn${d===day?'':' ghost'}" data-day="${d}"><span class="t">${d}</span></button>`).join('')||'<span class="mnote">дни появятся после загрузки списка</span>';
+ drawEvents();loadEvents();
+ const q=Q().length;
+ $('minfo').textContent=`${EV} · ${API?'подключено':'НЕ подключено'} · список: ${L?new Date(L.updated).toLocaleString('ru-RU'):'нет'} · ждут отправки: ${q} · устройство ${DEV}`;
+ $('menu').hidden=false;
+}
+$('logoBtn').addEventListener('click',openMenu);
+$('menu').addEventListener('click',e=>{
+ if(e.target===$('menu')||e.target.closest('#mclose')){$('menu').hidden=true;return}
+ const b=e.target.closest('[data-day]');if(b){day=b.dataset.day;LS.set('day:'+EV,day);loadDay();$('menu').hidden=true;draw();toCur();return}
+ const ev=e.target.closest('[data-ev]');if(ev){if(ev.dataset.ev!==EV){if(Q().length&&!confirm('Есть неотправленные нажатия '+EV+' — они сохранятся и уйдут, когда вернёшься к '+EV+'. Переключить?'))return;cfg.e=ev.dataset.ev;LS.set('cfg',cfg);location.reload()}else $('menu').hidden=true;return}
+ if(e.target.closest('#mclock')){$('menu').hidden=true;openClock();return}
+ if(e.target.closest('#mrefresh')){getList();sync();$('menu').hidden=true;return}
+});
+
+function drawEvents(){const ev=LS.get('events',[]);const list=ev.length?ev:[{code:EV,name:(L&&L.name)||EV}];
+ $('mevents').innerHTML=list.map(x=>`<button type="button" class="btn${x.code===EV?'':' ghost'}" data-ev="${esc(x.code)}"><span class="t">${esc(x.name)} · ${esc(x.code)}</span></button>`).join('')}
+async function loadEvents(){if(!API||!navigator.onLine)return;try{const r=await fetch(`${API}?a=events&k=${encodeURIComponent(cfg.k)}`,{cache:'no-store'});const j=await r.json();if(j.ok){LS.set('events',j.events);if(!$('menu').hidden)drawEvents()}}catch(e){}}
+// ---- сверка часов: крупные часы, снять камерой ----
+let clockT=null;
+function openClock(){
+ push({id:uid(),kind:'clock',t:stamp(new Date()),day,folder:st.folder,vid:'',dev:DEV});
+ $('clock').hidden=false;const tick=()=>{const d=new Date();$('ctime').textContent=`${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;$('cms').textContent='.'+Math.floor(d.getMilliseconds()/100)};
+ tick();clockT=setInterval(tick,50);$('cfold').textContent='папка '+st.folder;
+}
+$('clock').addEventListener('click',()=>{clearInterval(clockT);$('clock').hidden=true});
+
+// ---- голос и кнопка наушника ----
+const VW={"шот":"SHOT","шоп":"SHOT","снято":"SHOT","снял":"SHOT","плюс":"+","минус":"-","обруч":"Обруч","мяч":"Мяч","булав":"Булавы","лент":"Лента","стрічк":"Лента","скакалк":"Скакалка","без предмета":"БП","бэпэ":"БП","награжд":"Награждение","группов":"Групповые","тренер":"Тренеры","отмен":"undo"};
+function say(c){if(c=="SHOT")$('shot').click();else if(c=="+")$('plus').click();else if(c=="-")$('minus').click();else if(c=="undo")$('undo').click();else{sel=c;draw()}}
+let rec=null;
+const voiceOff=m=>{rec=null;$('voice').classList.remove('on');if(m)$('log').textContent=m};
+$('voice').addEventListener('click',()=>{
+ const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(rec){const r=rec;rec=null;r.stop();voiceOff();return}
+ if(!SR){voiceOff('Голосовой ввод не поддерживается этим браузером');return}
+ try{const r=new SR();rec=r;r.lang='ru-RU';r.continuous=true;r.interimResults=false;
+  r.onresult=e=>{const t=e.results[e.results.length-1][0].transcript.toLowerCase();$('log').textContent='🎙 '+t;const k=Object.keys(VW).find(w=>t.includes(w));if(k)say(VW[k])};
+  r.onerror=ev=>{if(ev.error==='no-speech')return;voiceOff(ev.error==='network'?'Голос работает только с интернетом':'Голос: '+ev.error)};
+  r.onend=()=>{if(rec===r){try{r.start()}catch(e){voiceOff()}}};
+  r.start();$('voice').classList.add('on')}catch(err){voiceOff('Голос не запустился')}
+});
+// кнопка play/pause на наушнике = SHOT (нужен «играющий» беззвучный звук)
+let au=null;
+function armHeadset(){
+ if(au||!('mediaSession' in navigator))return;
+ try{const ctx=new (window.AudioContext||window.webkitAudioContext)(),dst=ctx.createMediaStreamDestination();const o=ctx.createOscillator(),g=ctx.createGain();g.gain.value=0.0001;o.connect(g).connect(dst);o.start();
+  au=new Audio();au.srcObject=dst.stream;au.loop=true;au.play().catch(()=>{au=null});
+  navigator.mediaSession.metadata=new MediaMetadata({title:'Пульт съёмки',artist:'MOTION SHOTS'});
+  const h=()=>{$('shot').click();try{au&&au.play()}catch(e){};navigator.mediaSession.playbackState='playing'};
+  ['play','pause','nexttrack','previoustrack'].forEach(a=>{try{navigator.mediaSession.setActionHandler(a,h)}catch(e){}});
+  navigator.mediaSession.playbackState='playing';
+ }catch(e){}
+}
+
+// ---- отклик нажатия: сжатие, тихий «тык», вибрация ----
+let ac=null;
+function beep(f,d){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;o.type='sine';g.gain.setValueAtTime(.06,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch(err){}}
+document.addEventListener('pointerdown',e=>{armHeadset();keepAwake();const b=e.target.closest('button');if(!b)return;b.classList.remove('hit');void b.offsetWidth;b.classList.add('hit');setTimeout(()=>b.classList.remove('hit'),240);
+ if(b.id=='shot'){beep(900,.03);setTimeout(()=>beep(900,.03),70)}else beep(900,.025);
+ try{navigator.vibrate&&navigator.vibrate(b.id=='shot'?[40,30,40]:20)}catch(err){}});
+// экран не гаснет
+let wl=null;async function keepAwake(){try{if(!wl&&'wakeLock' in navigator){wl=await navigator.wakeLock.request('screen');wl.addEventListener('release',()=>wl=null)}}catch(e){}}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){keepAwake();getList();sync()}});
+
+document.querySelectorAll('.foldable > .sechead').forEach(h=>h.addEventListener('click',()=>h.parentElement.classList.toggle('folded')));
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+if(L&&!day)pickDefaultDay();
+loadDay();draw();toCur();getList();sync();
+
+}
+</script>
+</body>
+</html>
