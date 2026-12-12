@@ -791,13 +791,18 @@ async function getList(){
  }catch(e){online=false;draw()}
 }
 async function sync(){
- if(!API||syncing)return;const q=Q();if(!q.length){return}
- syncing=true;
- try{const r=await fetch(`${API}?k=${encodeURIComponent(cfg.k)}`,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({a:'log',e:EV,taps:q.slice(0,50)})});
+ if(!API||syncing)return;
+ // очереди всех соревнований (два подряд: хвост прошлого уходит сам, без переключения)
+ const evs=[];try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith('pult:q:'))evs.push(k.slice(7))}}catch(e){}
+ if(!evs.includes(EV))evs.unshift(EV); else evs.sort((a,b)=>(b===EV)-(a===EV));
+ const ev=evs.find(x=>LS.get('q:'+x,[]).length);if(!ev)return;
+ syncing=true;let more=false;
+ try{const q=LS.get('q:'+ev,[]);const r=await fetch(`${API}?k=${encodeURIComponent(cfg.k)}`,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({a:'log',e:ev,taps:q.slice(0,50)})});
   const j=await r.json();if(!j.ok)throw new Error(j.err);
-  const ok=new Set(j.saved||[]);setQ(Q().filter(x=>!ok.has(x.id)));online=true;lastSync=new Date();
+  const ok=new Set(j.saved||[]);LS.set('q:'+ev,LS.get('q:'+ev,[]).filter(x=>!ok.has(x.id)));online=true;lastSync=new Date();
+  more=evs.some(x=>LS.get('q:'+x,[]).length);
  }catch(e){online=false}
- syncing=false;draw();if(online&&Q().length)setTimeout(sync,300);
+ syncing=false;draw();if(online&&more)setTimeout(sync,300);
 }
 function pickDefaultDay(){if(!L||!L.days.length)return;const t=new Date(),td=pad(t.getDate())+'.'+pad(t.getMonth()+1);day=L.days.includes(td)?td:L.days[0];LS.set('day:'+EV,day)}
 window.addEventListener('online',()=>{online=true;sync();getList()});
@@ -818,7 +823,7 @@ $('logoBtn').addEventListener('click',openMenu);
 $('menu').addEventListener('click',e=>{
  if(e.target===$('menu')||e.target.closest('#mclose')){$('menu').hidden=true;return}
  const b=e.target.closest('[data-day]');if(b){day=b.dataset.day;LS.set('day:'+EV,day);loadDay();$('menu').hidden=true;draw();toCur();return}
- const ev=e.target.closest('[data-ev]');if(ev){if(ev.dataset.ev!==EV){if(Q().length&&!confirm('Есть неотправленные нажатия '+EV+' — они сохранятся и уйдут, когда вернёшься к '+EV+'. Переключить?'))return;cfg.e=ev.dataset.ev;LS.set('cfg',cfg);location.reload()}else $('menu').hidden=true;return}
+ const ev=e.target.closest('[data-ev]');if(ev){if(ev.dataset.ev!==EV){cfg.e=ev.dataset.ev;LS.set('cfg',cfg);location.reload()}else $('menu').hidden=true;return}
  if(e.target.closest('#mclock')){$('menu').hidden=true;openClock();return}
  if(e.target.closest('#mrefresh')){getList();sync();$('menu').hidden=true;return}
 });
