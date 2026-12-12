@@ -494,6 +494,8 @@ header.top .upd{overflow:visible!important;text-box:none!important;display:flex!
  #list col:nth-child(3),#list col:nth-child(4){width:auto!important}
  #list th:nth-child(3),#list th:nth-child(4),#tb td:nth-child(3),#tb td:nth-child(4){width:1%;white-space:nowrap;padding-right:22px!important}
 }
+@media (orientation:landscape) and (min-width:1440px) and (min-height:521px){#list th:nth-child(3),#list th:nth-child(4),#tb td:nth-child(3),#tb td:nth-child(4){padding-right:39px!important}}
+@container side (max-width:560px){.grid3 .ap{flex-direction:column!important;gap:4px!important;height:56px!important;font-size:11px!important;padding-inline:4px!important}.grid3 .ap svg{width:20px!important;height:20px!important}}
 
 /* копии узких правил для правой колонки */
 @container side (max-width:640px){.lg{font-size:12px}.ap{font-size:11px}.grid3 .ap{font-size:12px}.eb{font-size:10px}.logo{height:22px}.shot{font-size:26px}}
