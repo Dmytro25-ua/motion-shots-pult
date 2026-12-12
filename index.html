@@ -294,6 +294,8 @@ header.top h1{grid-column:2!important;grid-row:1!important;font-size:clamp(14px,
 header.top .lw{grid-column:3!important;grid-row:1!important;justify-self:end}
 header.top .logo{max-width:min(110px,20vw);height:auto}
 header.top #net{color:#6fda44}header.top #net.off{color:#ef6b6b}
+/* 12.12: «осталось снять» убрана по просьбе Д — в шапке 📷 снято и ⏳ ждут */
+#list .sechead .pills .pill.warn{display:none}
 
 </style>
 </head>
@@ -454,7 +456,7 @@ function draw(){
  $('aps2').innerHTML=EX.map(v=>`<button type="button" class="ap${v==sel?' sel':''}" data-v="${v}">${ic(v)}<span>${v}</span></button>`).join('');
  $('fold').textContent=st.folder;
  const n=st.hist.length,q=Q().length;
- $('cnt').textContent=n+' снято'+(q?` · ⏳ ${q}`:'');
+ $('cnt').textContent='📷 '+n+(q?` · ⏳ ${q}`:'');
  $('net').textContent='●';$('net').title=online?'онлайн':'без сети';$('net').className=online?'on':'off';
  $('left').textContent='осталось снять: '+G.filter(left).length;
  let k=0;for(let j=cur;j<G.length;j++){if(left(G[j]))break;k++}
