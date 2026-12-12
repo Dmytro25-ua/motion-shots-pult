@@ -489,6 +489,11 @@ header.top .upd{overflow:visible!important;text-box:none!important;display:flex!
  #icons .lg > .li > .ic,#legend .lg > .li > .ic{width:65px!important;gap:4px!important}
 }
 @media (orientation:landscape) and (min-width:700px) and (min-height:521px){.side .lg{font-size:min(16px,3.7cqi)!important}}
+/* горизонтальный: столбцы видов по содержимому, всё остальное место — фамилиям */
+@media (orientation:landscape) and (min-width:700px){
+ #list col:nth-child(3),#list col:nth-child(4){width:auto!important}
+ #list th:nth-child(3),#list th:nth-child(4),#tb td:nth-child(3),#tb td:nth-child(4){width:1%;white-space:nowrap;padding-right:22px!important}
+}
 
 /* копии узких правил для правой колонки */
 @container side (max-width:640px){.lg{font-size:12px}.ap{font-size:11px}.grid3 .ap{font-size:12px}.eb{font-size:10px}.logo{height:22px}.shot{font-size:26px}}
