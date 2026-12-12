@@ -854,7 +854,6 @@ let wl=null;async function keepAwake(){try{if(!wl&&'wakeLock' in navigator){wl=a
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){keepAwake();getList();sync()}});
 
 $('who').addEventListener('click',e=>{if(e.target.closest('#whybox'))return;whyOpen=!whyOpen;$('whybox')&&$('whybox').classList.toggle('open',whyOpen)});
-document.addEventListener('click',e=>{if(whyOpen&&!e.target.closest('#who')){whyOpen=false;$('whybox')&&$('whybox').classList.remove('open')}},true);
 document.querySelectorAll('.foldable > .sechead').forEach(h=>h.addEventListener('click',()=>h.parentElement.classList.toggle('folded')));
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 if(L&&!day)pickDefaultDay();
