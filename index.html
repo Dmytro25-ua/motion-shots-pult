@@ -468,6 +468,13 @@ header.top .upd{overflow:visible!important;text-box:none!important;display:flex!
  .wrap > header.top .upd #cnt{font-size:12px}
  .wrap > header.top .lw,.wrap > header.top .lw img{max-width:70px!important}
 }
+/* горизонтальный v3: панели сразу под фамилией; «(🎥 Видео … + 📷 Фото)» крупнее */
+@media (orientation:landscape) and (min-width:700px){
+ #ctl{margin-top:0!important}
+ #who #cwhat{font-size:20px!important}
+ #who .now{row-gap:16px!important}
+}
+@media (orientation:landscape) and (min-width:700px) and (max-height:520px){#who #cwhat{font-size:16px!important}#who .now{row-gap:12px!important}}
 
 /* копии узких правил для правой колонки */
 @container side (max-width:640px){.lg{font-size:12px}.ap{font-size:11px}.grid3 .ap{font-size:12px}.eb{font-size:10px}.logo{height:22px}.shot{font-size:26px}}
