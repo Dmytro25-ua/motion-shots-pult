@@ -447,6 +447,27 @@ header.top .upd{overflow:visible!important;text-box:none!important;display:flex!
 @media (orientation:landscape) and (min-width:700px){#tb .cell{max-width:none!important}}
 #tb td:nth-child(2){padding-right:14px!important}
 @media (orientation:landscape) and (min-width:700px){#list table{table-layout:auto!important;width:100%}}
+/* горизонтальный вид v2 (12.12): шапка над списком; справа фамилия сверху (панель «откуда» раскрывается под ней), кнопки и легенды прижаты к низу */
+@media (orientation:landscape) and (min-width:700px){
+ .wrap{grid-template-rows:auto minmax(0,1fr)!important}
+ .wrap > header.top{grid-column:1;grid-row:1;order:0}
+ #list{grid-column:1!important;grid-row:2!important}
+ .side{grid-column:2!important;grid-row:1 / span 2!important}
+ #ctl{margin-top:auto}
+ #whybox{position:static!important;width:auto!important;left:auto!important;bottom:auto!important;transform:none!important;box-shadow:none!important;
+  border:0!important;border-top:1px solid #2e2e2e!important;border-radius:0!important;padding:12px 0 0!important;margin-top:12px;max-height:none!important;
+  display:none!important;opacity:1!important;background:transparent!important}
+ #whybox.open{display:grid!important}
+ #whybox .wh{display:none}
+}
+@media (orientation:landscape) and (min-width:700px){#whybox{overflow:visible!important}}
+@media (orientation:landscape) and (min-width:700px) and (max-height:520px){
+ .wrap > header.top{padding:8px 12px!important;column-gap:8px!important}
+ .wrap > header.top h1{font-size:15px!important}
+ .wrap > header.top .sx3{display:none}
+ .wrap > header.top .upd #cnt{font-size:12px}
+ .wrap > header.top .lw,.wrap > header.top .lw img{max-width:70px!important}
+}
 
 /* копии узких правил для правой колонки */
 @container side (max-width:640px){.lg{font-size:12px}.ap{font-size:11px}.grid3 .ap{font-size:12px}.eb{font-size:10px}.logo{height:22px}.shot{font-size:26px}}
@@ -492,7 +513,11 @@ header.top .upd{overflow:visible!important;text-box:none!important;display:flex!
 </head>
 <body>
 <div class="wrap">
-  
+  <header class="top">
+    <div class="upd"><span id="net" class="on">● онлайн</span> · <span id="cnt">0 снято</span></div>
+    <h1 id="ttl">Пульт съёмки</h1>
+    <div class="lw" id="logoBtn" role="button" tabindex="0" aria-label="Меню" style="cursor:pointer"><img class="logo" alt="motion shots" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAKoAAAAuBAMAAABKeZ9/AAAAMFBMVEUAAAD/awD/agBgYGj4+Pf/aQD/aQBbW2FbW2P///////+NjZGVlZmjo6X///+urq/XiHM6AAAAEHRSTlMA8xv9FVqeKFqeXt2hYNgntk25SAAABTFJREFUeNqtl09sFFUcxz/zOrNAC90Z3BIN/pmuFDQSHTPcCnFqhsS0pW4JJVEPtkQOGg+cRBMTG8PJExouYEJqsqItDUyyxZi01RHagwHDkkCigGXBoAlFOgSE2pnteJjtsikDMWHead68N5/3e9/3+/3ebySilv7lEtKzfS6JtLoK9NTllU/wp3WlRGItffvCuAeUT/6YHBR/bMwCYMtoMUGquaBnMJ4IUABo1e7SxuSMvVCosjp/TMpW+bKqL/S/L1uPzMzqMrBsdknVoYJnHDV2JlMtfozbCX2q5nm+BLS0BQKW3FhdY9+ueGFf8sT1V+P8fUaveQbA4LaAzd/fMO5NO377gTtzYt5JsTNl5N27ltVuaVnsPBWsMAbrK6XFK5xZnxG8tou7ePfplRU9umjRgZatOlnQzziIliyIrNiqA4geHZ3sVkD0ZBE6gpYslx4LkE+YpmmuuKfsKQBSWp+2sltr0lmraU00a1qPpotuTcuR0vq0HQDdWpPevKpP24Ho07Sc0LSmtdoqnawudf4FwOcbq9QNAM0V69NX3nbgFcklcz2dmgZ5utkD5RqINKQlD+TptdMg/51GesXl9QEQ30Rff2jVKAhAt4qcwVjjtGU4fpZuCVoVzQp06FZ9oI62bSWDNgvRKmtWoFuKqkqWC4iK2Hc/XiStcvAqrb+Drxy5YFHiRgnhtE+NYKAcvApQRh0H+UgRnI6pEeYJp5DPlCqxtXQQ2P1kxdqIboToFAEjiLJwcbXyBx5lMEJWKwC5oy+iloE6XMCgjOtblYg98NHLQHndqXJtAJTxlVIdRRWgXHGaYmUIgPlJJgGMhVEVLueO6oBg6acNt/ph+eA60wO4WaOuFJkedUIwkKN1QkCctyThdFWdtQg8PYkBCGa/akQFnvt2uQGsEFVzwyhOsmudLl8pGZQ5nu1QoqAE1uw45kcGhLya7VCuOF3in2AhZ5UaMYD3n5dVIFQAhNOFAb7COX9mWnF1oEwunHGDK05XJMILRxuUaC/l3NEZtxOQgygVCA9073EI+wMXYGZ5jbQ6pYs56CwRojI/CUpjVZ9z0FkHwumanwTlB/ACkJ2KD2inj4FU8dNilIMyLmctpI3M/2S3HUTexITK+YxdXyLjMtEInM/YP5TtIhmXixm7voRdnM/YDVH6ag3LBdM0N0XQFYlcXDKzG2r7N35Ohlppu08ApH/aA7Bk1yNS3QogOqRTv0V3uPZI0JAtJ03TNE3DAgjGrKTubftiwTTNcY9PLsaULrYNIOftqGfZdt6mvbq4bC0MLbq5x9YcKMIHq09uLD1h3DfhvSELwDsEQH1vPd4A71SH23sXhu6rXQq/AoZYs2f9/TuZfis/eGC/tSocHJL30evlUDnAG/bgvqH6/OA+/rXUuSErjsqGvTBrNsdWr6MpS1a3W5KV3wyenEvdUeZo2tnWE9qptlWo2z3lmhtLvflZPxhn43ykG3y1F2fOH+0Zljt7nFBVhqd7lZCvO/Lfbe/tJaUMxyoAhf391L0be5hDTjBNGgep02VOcXaGh7dJ1sDh0dGO0dt5nzSH8w+gMtK+l1teDHTkuuNoDKiqwxyp4TH/y4GG1Jx/502PYb/ek0Bt+O6BsVWXzvefjqEeCibuyP6oT2CPMecwYbl35UAe2z525IvgUCD7XxJMPLQ2bn1o8dq+6KTt//d3UDA3JRRa9+4Tbj7FnT0k3lYUzNazyWO3FMyNXvLYcsEcT56KZRpJaLCoVl6+jmUjatK2psMLrQl413+uCMJ8u2JSEQAAAABJRU5ErkJggg=="></div>
+  </header>
 
   <section id="list" class="foldable">
     <div class="sechead">
@@ -509,11 +534,6 @@ header.top .upd{overflow:visible!important;text-box:none!important;display:flex!
   </section>
 
   <div class="side">
-  <header class="top">
-    <div class="upd"><span id="net" class="on">● онлайн</span> · <span id="cnt">0 снято</span></div>
-    <h1 id="ttl">Пульт съёмки</h1>
-    <div class="lw" id="logoBtn" role="button" tabindex="0" aria-label="Меню" style="cursor:pointer"><img class="logo" alt="motion shots" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAKoAAAAuBAMAAABKeZ9/AAAAMFBMVEUAAAD/awD/agBgYGj4+Pf/aQD/aQBbW2FbW2P///////+NjZGVlZmjo6X///+urq/XiHM6AAAAEHRSTlMA8xv9FVqeKFqeXt2hYNgntk25SAAABTFJREFUeNqtl09sFFUcxz/zOrNAC90Z3BIN/pmuFDQSHTPcCnFqhsS0pW4JJVEPtkQOGg+cRBMTG8PJExouYEJqsqItDUyyxZi01RHagwHDkkCigGXBoAlFOgSE2pnteJjtsikDMWHead68N5/3e9/3+/3ebySilv7lEtKzfS6JtLoK9NTllU/wp3WlRGItffvCuAeUT/6YHBR/bMwCYMtoMUGquaBnMJ4IUABo1e7SxuSMvVCosjp/TMpW+bKqL/S/L1uPzMzqMrBsdknVoYJnHDV2JlMtfozbCX2q5nm+BLS0BQKW3FhdY9+ueGFf8sT1V+P8fUaveQbA4LaAzd/fMO5NO377gTtzYt5JsTNl5N27ltVuaVnsPBWsMAbrK6XFK5xZnxG8tou7ePfplRU9umjRgZatOlnQzziIliyIrNiqA4geHZ3sVkD0ZBE6gpYslx4LkE+YpmmuuKfsKQBSWp+2sltr0lmraU00a1qPpotuTcuR0vq0HQDdWpPevKpP24Ho07Sc0LSmtdoqnawudf4FwOcbq9QNAM0V69NX3nbgFcklcz2dmgZ5utkD5RqINKQlD+TptdMg/51GesXl9QEQ30Rff2jVKAhAt4qcwVjjtGU4fpZuCVoVzQp06FZ9oI62bSWDNgvRKmtWoFuKqkqWC4iK2Hc/XiStcvAqrb+Drxy5YFHiRgnhtE+NYKAcvApQRh0H+UgRnI6pEeYJp5DPlCqxtXQQ2P1kxdqIboToFAEjiLJwcbXyBx5lMEJWKwC5oy+iloE6XMCgjOtblYg98NHLQHndqXJtAJTxlVIdRRWgXHGaYmUIgPlJJgGMhVEVLueO6oBg6acNt/ph+eA60wO4WaOuFJkedUIwkKN1QkCctyThdFWdtQg8PYkBCGa/akQFnvt2uQGsEFVzwyhOsmudLl8pGZQ5nu1QoqAE1uw45kcGhLya7VCuOF3in2AhZ5UaMYD3n5dVIFQAhNOFAb7COX9mWnF1oEwunHGDK05XJMILRxuUaC/l3NEZtxOQgygVCA9073EI+wMXYGZ5jbQ6pYs56CwRojI/CUpjVZ9z0FkHwumanwTlB/ACkJ2KD2inj4FU8dNilIMyLmctpI3M/2S3HUTexITK+YxdXyLjMtEInM/YP5TtIhmXixm7voRdnM/YDVH6ag3LBdM0N0XQFYlcXDKzG2r7N35Ohlppu08ApH/aA7Bk1yNS3QogOqRTv0V3uPZI0JAtJ03TNE3DAgjGrKTubftiwTTNcY9PLsaULrYNIOftqGfZdt6mvbq4bC0MLbq5x9YcKMIHq09uLD1h3DfhvSELwDsEQH1vPd4A71SH23sXhu6rXQq/AoZYs2f9/TuZfis/eGC/tSocHJL30evlUDnAG/bgvqH6/OA+/rXUuSErjsqGvTBrNsdWr6MpS1a3W5KV3wyenEvdUeZo2tnWE9qptlWo2z3lmhtLvflZPxhn43ykG3y1F2fOH+0Zljt7nFBVhqd7lZCvO/Lfbe/tJaUMxyoAhf391L0be5hDTjBNGgep02VOcXaGh7dJ1sDh0dGO0dt5nzSH8w+gMtK+l1teDHTkuuNoDKiqwxyp4TH/y4GG1Jx/502PYb/ek0Bt+O6BsVWXzvefjqEeCibuyP6oT2CPMecwYbl35UAe2z525IvgUCD7XxJMPLQ2bn1o8dq+6KTt//d3UDA3JRRa9+4Tbj7FnT0k3lYUzNazyWO3FMyNXvLYcsEcT56KZRpJaLCoVl6+jmUjatK2psMLrQl413+uCMJ8u2JSEQAAAABJRU5ErkJggg=="></div>
-  </header>
   <section id="who">
     <div class="now"><span class="pl-logo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></span><h2 id="cname"></h2><span class="pick" id="csel"></span><span id="cwhat"></span></div>
   </section>
