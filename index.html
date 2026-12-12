@@ -296,6 +296,17 @@ header.top .logo{max-width:min(110px,20vw);height:auto}
 header.top #net{color:#6fda44}header.top #net.off{color:#ef6b6b}
 /* 12.12: «осталось снять» убрана по просьбе Д — в шапке 📷 снято и ⏳ ждут */
 #list .sechead .pills .pill.warn{display:none}
+/* 12.12 значки: что снимать */
+#cname{overflow:visible}
+#cwhat{display:block;line-height:1;text-box:trim-both cap alphabetic;font-size:17px;font-weight:600;color:#f2f2f2;white-space:nowrap}
+#cwhat:empty{display:none}
+.vid{letter-spacing:2px}
+@container (max-width:620px){#cwhat{font-size:13px}}
+#who{container-type:inline-size}
+@container (max-width:560px){#who #cname{font-size:20px}#who .pick{font-size:20px}}
+.mk2{margin-left:8px;letter-spacing:2px;font-size:15px}
+@container (max-width:700px){#who .now{flex-wrap:wrap;row-gap:12px}#who #cwhat{flex-basis:100%;text-align:center}}
+@container (max-width:560px){#who #cname{font-size:20px!important}#who .pick{font-size:20px!important}#who .pick svg{width:22px!important;height:22px!important}#who #cwhat{font-size:13px}}
 
 </style>
 </head>
@@ -322,7 +333,7 @@ header.top #net{color:#6fda44}header.top #net.off{color:#ef6b6b}
   </section>
 
   <section id="who">
-    <div class="now"><span class="pl-logo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></span><h2 id="cname"></h2><span class="pick" id="csel"></span></div>
+    <div class="now"><span class="pl-logo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></span><h2 id="cname"></h2><span class="pick" id="csel"></span><span id="cwhat"></span></div>
   </section>
 
   <section id="ctl">
@@ -348,6 +359,12 @@ header.top #net{color:#6fda44}header.top #net.off{color:#ef6b6b}
         <span><span class="sw" style="border:1px solid var(--line)"></span>не регистрировалась</span>
         <span><span class="em">✅</span>вид заказан</span>
         <span><span class="em">❌</span>вид не заказан</span>
+        <span><span class="em">🎥</span>только видео</span>
+        <span><span class="em">🎥📷</span>видео + фото</span>
+        <span><span class="em" style="opacity:.0">·</span>без значка — только фото</span>
+        <span><span class="em">⭐</span>постоянная · 🎓 дочка тренера · 💛 близкие</span>
+        <span><span class="em">👗</span>портфолио</span>
+        <span><span class="em">⚠️</span>5+ регистраций, ни разу не купила</span>
         <span><span class="sw" style="border:2px solid var(--warn)"></span>заказанный вид · оранжевое число — папка</span>
         <span><span class="sw" style="border:2px solid var(--accent)"></span>выбрано сейчас</span>
         <span><span class="sw" style="background:var(--good)"></span>вид уже снят</span>
@@ -436,9 +453,13 @@ function def(g){if(!g)return'БП';const d=doneOf(g);const c=(g.ord.length?g.ord
 const ic=v=>`<svg viewBox="0 0 32 32" aria-hidden="true">${SV[v]||''}</svg>`;
 function vc(g,k){const v=vlist(g)[k];if(!v)return'';const f=doneOf(g)[v];let s='';
  if(g.st&&v!=='вид')s=g.ord.includes(v)?CHK:XX;
- s+='<span class="t">'+esc(v)+'</span>'+(g.vid.includes(v)?'<span class="vid">🎥'+(g.fmt||'')+'</span>':'');if(f)s+=`<span class="fn">${f}</span>`;return '<span class="cell">'+s+'</span>'}
+ s+='<span class="t">'+esc(v)+'</span>'+(g.vid.includes(v)?'<span class="vid">'+((g.vonly||[]).includes(v)?'🎥':'🎥📷')+'</span>':'');if(f)s+=`<span class="fn">${f}</span>`;return '<span class="cell">'+s+'</span>'}
 const left=x=>x.st&&x.ord.some(v=>!doneOf(x)[v]);
 
+function what(g,v){if(!g.st||!g.ord.includes(v))return'';
+ const fmt=g.fmt==='📱'?' вертикально':g.fmt==='🖥'?' горизонтально':'';
+ if(!g.vid.includes(v))return'(📷 фото)';
+ return (g.vonly||[]).includes(v)?`(🎥 видео${fmt})`:`(🎥 видео${fmt} + 📷 фото)`}
 function draw(){
  const ex=EX.includes(sel);let i=0;
  $('ttl').textContent=L?`${L.name} · ${EV}`:'Пульт съёмки';
@@ -446,11 +467,12 @@ function draw(){
  $('tb').innerHTML=R.map(r=>{
   if(r.cat!=null&&!r.sur)return `<tr class="cat"><td colspan="4">${esc(r.cat)}</td></tr>`;
   const gi=G.indexOf(r);i++;
-  return `<tr class="g${r.st?' '+r.st:''}${gi==cur&&!ex?' cur':''}" data-i="${gi}"><td class="num">${i}</td><td>${esc(r.sur+' '+r.name)}</td><td>${vc(r,0)}</td><td>${vc(r,1)}</td></tr>`}).join('')||
+  return `<tr class="g${r.st?' '+r.st:''}${gi==cur&&!ex?' cur':''}" data-i="${gi}"><td class="num">${i}</td><td>${esc(r.sur+' '+r.name)}${r.marks?'<span class="mk2">'+esc(r.marks)+'</span>':''}</td><td>${vc(r,0)}</td><td>${vc(r,1)}</td></tr>`}).join('')||
   `<tr><td colspan="4" style="padding:22px 8px;color:#a5a5a5">${API?'Список ещё не загружен — нужен интернет один раз.':'Пульт не подключён: откройте ссылку подключения, которую прислал Claude.'}</td></tr>`;
  const g=G[cur];
- $('cname').textContent=ex||!g?'':g.sur+' '+g.name+' ·';
+ $('cname').textContent=ex||!g?'':g.sur+' '+g.name+(g.marks?' '+g.marks:'')+' ·';
  $('csel').innerHTML=ic(sel)+'<span>'+sel+'</span>';
+ $('cwhat').textContent=ex||!g?'':what(g,U2D[sel]);
  const d=g?doneOf(g):{},o=g?g.ord:[];
  $('aps').innerHTML=A1.map(v=>{const dv=U2D[v];return `<button type="button" class="ap${v==sel?' sel':(!ex&&d[dv]?' done':(!ex&&o.includes(dv)?' ord':''))}" data-v="${v}">${ic(v)}<span>${v}</span></button>`}).join('');
  $('aps2').innerHTML=EX.map(v=>`<button type="button" class="ap${v==sel?' sel':''}" data-v="${v}">${ic(v)}<span>${v}</span></button>`).join('');
