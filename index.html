@@ -92,18 +92,18 @@ details summary::-webkit-details-marker{display:none}
 header{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px}
 .upd{font:12px var(--f-mono);color:var(--muted);display:inline-flex;align-items:center;gap:10px}
 .upd .on{color:#6fda44}
-.wrap > section{--brand:#94a3b8;--btn-ink:#fff;--brand-lt:var(--brand);background:#121212;border:1px solid #2e2e2e;border-top:4px solid var(--brand);border-radius:16px;color:#f2f2f2;gap:14px;--line:#2e2e2e;--muted:#a5a5a5}
+:is(.wrap,.side) > section{--brand:#94a3b8;--btn-ink:#fff;--brand-lt:var(--brand);background:#121212;border:1px solid #2e2e2e;border-top:4px solid var(--brand);border-radius:16px;color:#f2f2f2;gap:14px;--line:#2e2e2e;--muted:#a5a5a5}
 #list{--brand:#f59e0b;--btn-ink:#121212}
 #ctl{--brand:#14a800;--brand-lt:#6fda44}
 #legend{--brand:#14b8a6;--btn-ink:#062a26}
-.wrap > section h2{display:flex;align-items:center;gap:10px;line-height:1.2}
+:is(.wrap,.side) > section h2{display:flex;align-items:center;gap:10px;line-height:1.2}
 .pl-logo{flex:0 0 auto;width:26px;height:26px;border-radius:7px;display:inline-grid;place-items:center;background:var(--brand);color:var(--btn-ink)}
 .pl-logo svg{width:16px;height:16px;display:block}
-.wrap > section .pill{background:transparent;border:1px solid var(--brand-lt);color:#f2f2f2;border-radius:99px;height:24px;padding-inline:12px;font-size:12px;font-weight:600}
-.wrap > section .pill.mute{border-color:#555;color:#bdbdbd}
-.wrap > section .btn{background:var(--brand);border:1px solid var(--brand);color:var(--btn-ink);border-radius:99px;padding-inline:16px;font-weight:700}
-.wrap > section .btn.ghost{background:transparent;color:var(--brand-lt);border-color:var(--brand-lt)}
-.wrap > section th{background:#121212}
+:is(.wrap,.side) > section .pill{background:transparent;border:1px solid var(--brand-lt);color:#f2f2f2;border-radius:99px;height:24px;padding-inline:12px;font-size:12px;font-weight:600}
+:is(.wrap,.side) > section .pill.mute{border-color:#555;color:#bdbdbd}
+:is(.wrap,.side) > section .btn{background:var(--brand);border:1px solid var(--brand);color:var(--btn-ink);border-radius:99px;padding-inline:16px;font-weight:700}
+:is(.wrap,.side) > section .btn.ghost{background:transparent;color:var(--brand-lt);border-color:var(--brand-lt)}
+:is(.wrap,.side) > section th{background:#121212}
 .big{border-radius:16px}
 .shot{background:var(--brand);border-color:var(--brand);color:#fff;font-weight:800}
 .pm{border-color:var(--brand-lt);color:var(--brand-lt)}
@@ -117,10 +117,10 @@ tr.cat td{color:#f59e0b}
 .fn,.fold b{color:#f59e0b}
 /* 12.12 user: sizes, shapes and ratios from «Разведка»; every icon and label centred */
 h1{font-size:24px}
-.wrap > section h2{font-size:19px}
+:is(.wrap,.side) > section h2{font-size:19px}
 .now h2{font-size:22px}
 .now .pick{font-size:19px;font-weight:700}
-.wrap > section .btn{height:40px;padding-inline:20px;font-size:15px}
+:is(.wrap,.side) > section .btn{height:40px;padding-inline:20px;font-size:15px}
 .big{border-radius:99px}
 .shot{height:76px;font-size:28px;letter-spacing:.08em}
 .pm{width:76px;font-size:28px}
@@ -129,7 +129,7 @@ h1{font-size:24px}
 .ap{justify-content:center;align-items:center;text-align:center}
 .ap span{display:block;line-height:1;text-box:trim-both cap alphabetic}
 .voice{margin-left:auto}
-.wrap > section .voice.on{background:var(--brand-lt);color:#121212}
+:is(.wrap,.side) > section .voice.on{background:var(--brand-lt);color:#121212}
 .lg{margin-top:0}
 .log:empty{display:none}
 .row.end{justify-content:flex-end}
@@ -151,8 +151,8 @@ header.top .lw{justify-self:end}
 .ap svg{width:24px;height:24px}
 .grid3 .ap{height:46px}
 .grid3 .ap svg{width:22px;height:22px}
-.wrap > section .btn.ghost{color:#f2f2f2}
-.wrap > section .btn.ghost .mk{color:#f2f2f2}
+:is(.wrap,.side) > section .btn.ghost{color:#f2f2f2}
+:is(.wrap,.side) > section .btn.ghost .mk{color:#f2f2f2}
 .btn{display:inline-flex;align-items:center;justify-content:center;line-height:1}
 .btn .mk{display:block;margin:0}
 #ctl{gap:10px}
@@ -161,10 +161,10 @@ header.top .upd{display:block;white-space:nowrap}
 @media (max-width:640px){header.top{grid-template-columns:1fr 1fr;grid-template-areas:"s l" "t t"}header.top .upd{grid-area:s}header.top .lw{grid-area:l}header.top h1{grid-area:t;font-size:22px}header.top .upd{font-size:11px}header.top .logo{height:20px}}
 /* 12.12 c: SHOT · Голос · − 101 + in one line */
 .shotrow{grid-template-columns:minmax(0,1fr) auto auto;gap:10px}
-.wrap > section .voice.big2{height:44px;margin:0}
+:is(.wrap,.side) > section .voice.big2{height:44px;margin:0}
 .foldgrp{gap:8px}
 .shotrow{grid-template-columns:40% auto auto;justify-content:space-between}
-@media (max-width:640px){.wrap > section .voice.big2{width:44px;padding:0;font-size:0;gap:0;border-radius:99px}.wrap > section .voice.big2 .mk{width:20px;height:20px}}
+@media (max-width:640px){:is(.wrap,.side) > section .voice.big2{width:44px;padding:0;font-size:0;gap:0;border-radius:99px}:is(.wrap,.side) > section .voice.big2 .mk{width:20px;height:20px}}
 /* 12.12 d: true vertical centring of SHOT, centred name row, even gaps, press feedback */
 .shot span{transform:none;text-box:trim-both cap alphabetic;line-height:1}
 .now{justify-content:center;min-height:0}
@@ -186,7 +186,7 @@ header.top .upd{display:block;white-space:nowrap}
 tr.g td:nth-child(2){color:#f2f2f2}
 .iconrow2{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;margin-top:-8px}
 #aps2{margin-top:0}
-.wrap > section .btn.undo{width:46px;height:46px;min-width:46px;padding:0;border-radius:99px}
+:is(.wrap,.side) > section .btn.undo{width:46px;height:46px;min-width:46px;padding:0;border-radius:99px}
 .btn.undo .mk{width:20px;height:20px}
 .log{min-height:0}
 .foldable > .sechead{cursor:pointer;user-select:none}
@@ -249,7 +249,7 @@ tr.reg td.num,tr.day td.num{color:#f2f2f2}
 .sechead h2 .ht,#cname,.now .pick span{display:block;line-height:1;text-box:trim-both cap alphabetic}
 .now{align-items:center}
 /* 12.12 p: pills and chevron — content exactly centred */
-.wrap > section .pill{display:inline-flex;align-items:center;justify-content:center}
+:is(.wrap,.side) > section .pill{display:inline-flex;align-items:center;justify-content:center}
 .pill .t{display:block;line-height:1;text-box:trim-both cap alphabetic}
 .chev{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;font-size:0}
 .chev svg{display:block}
@@ -263,7 +263,7 @@ header.top{background:#121212;border:1px solid #2e2e2e;border-top:4px solid #8b5
 tr.cur.day td{box-shadow:inset 0 2px 0 #ef6b6b,inset 0 -2px 0 #ef6b6b}
 tr.cur:not(.reg):not(.day) td{box-shadow:inset 0 2px 0 #a5a5a5,inset 0 -2px 0 #a5a5a5}
 /* 12.12 t: undo outlined red */
-.wrap > section .btn.undo{border-color:#ef6b6b;color:#f2f2f2}
+:is(.wrap,.side) > section .btn.undo{border-color:#ef6b6b;color:#f2f2f2}
 /* ===== рабочая версия: статус сети, меню, сверка часов ===== */
 header.top #net.off{color:#ef6b6b}
 .overlay{position:fixed;inset:0;z-index:50;background:rgb(0 0 0/.72);display:grid;place-items:center;padding:16px}
@@ -350,7 +350,7 @@ header.top .upd{overflow:visible!important;text-box:none!important;display:flex!
 /* узкий телефон (Xiaomi ~393 px) */
 @media (max-width:440px){
  .shotrow{grid-template-columns:minmax(0,1fr) 40px auto!important;gap:8px!important;justify-content:stretch!important}
- .wrap > section .voice.big2{width:40px!important;height:40px!important}
+ :is(.wrap,.side) > section .voice.big2{width:40px!important;height:40px!important}
  .foldgrp{gap:4px!important}
  .pm{width:38px!important;height:38px!important}
  .fold{min-width:52px!important}
@@ -417,16 +417,82 @@ header.top .upd{overflow:visible!important;text-box:none!important;display:flex!
 .lg .slot .ej{font-size:15px!important}
 .lg .slot .sw{width:14px!important;height:14px!important}
 #icons .lg > .li > .ic,#legend .lg > .li > .ic{width:52px!important;gap:3px!important}
+/* ===== горизонтальный вид (12.12): список 2/3 слева, шапка/фамилия/кнопки/легенды справа 1/3 ===== */
+.side{display:contents}
+.wrap > header.top,.side > header.top{order:-1}
+@media (orientation:landscape) and (min-width:700px){
+ body{padding:12px 14px!important}
+ .wrap{display:grid!important;grid-template-columns:minmax(0,2fr) minmax(340px,1fr);gap:14px!important;max-width:none!important;
+  height:calc(100dvh - 24px)!important;min-height:0!important;align-items:stretch}
+ #list{grid-column:1;grid-row:1;min-height:0!important;height:100%;display:flex!important;flex-direction:column}
+ #list .tbl{flex:1 1 0!important;min-height:0!important;max-height:none!important}
+ .side{display:flex;flex-direction:column;gap:14px;grid-column:2;grid-row:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;container:side/inline-size;padding-bottom:4px}
+ .side > *{flex:none}
+ #whybox{position:fixed!important;left:14px!important;right:auto!important;bottom:12px!important;width:calc((100vw - 28px - 14px) * 2 / 3)!important}
+}
+/* телефон боком (низкий экран): список компактный, как в портрете */
+@media (orientation:landscape) and (min-width:700px) and (max-height:520px){
+ table{font-size:14px!important} th{font-size:10px!important}
+ #tb td{padding-block:5px!important}
+ #list .sechead h2{font-size:15px!important}
+ :is(.wrap,.side) > section{padding:12px 14px!important}
+ .side{gap:10px}
+}
+@media (orientation:landscape) and (min-width:700px){
+ #tb td:nth-child(2) .cell .t{white-space:nowrap!important}
+ #tb td,#list th{padding-inline:5px!important}
+}
+@media (orientation:landscape) and (min-width:700px){#tb td:nth-child(2) .cell .t{flex:none!important}}
+@media (orientation:landscape) and (min-width:700px) and (max-height:520px){table{font-size:13px!important}.cell .vid{font-size:15px!important;margin-left:6px!important}.mk2{margin-left:5px!important}}
+@media (orientation:landscape) and (min-width:700px){#tb .cell{max-width:none!important}}
+#tb td:nth-child(2){padding-right:14px!important}
+@media (orientation:landscape) and (min-width:700px){#list table{table-layout:auto!important;width:100%}}
 
+/* копии узких правил для правой колонки */
+@container side (max-width:640px){.lg{font-size:12px}.ap{font-size:11px}.grid3 .ap{font-size:12px}.eb{font-size:10px}.logo{height:22px}.shot{font-size:26px}}
+@container side (max-width:640px){header.top{grid-template-columns:1fr 1fr;grid-template-areas:"s l" "t t"}header.top .upd{grid-area:s}header.top .lw{grid-area:l}header.top h1{grid-area:t;font-size:22px}header.top .upd{font-size:11px}header.top .logo{height:20px}}
+@container side (max-width:640px){:is(.wrap,.side) > section .voice.big2{width:44px;padding:0;font-size:0;gap:0;border-radius:99px}:is(.wrap,.side) > section .voice.big2 .mk{width:20px;height:20px}}
+@container side (max-width:440px){
+ .shotrow{grid-template-columns:minmax(0,1fr) 40px auto!important;gap:8px!important;justify-content:stretch!important}
+ :is(.wrap,.side) > section .voice.big2{width:40px!important;height:40px!important}
+ .foldgrp{gap:4px!important}
+ .pm{width:38px!important;height:38px!important}
+ .fold{min-width:52px!important}
+ .fold b{font-size:24px!important}
+ .grid3 .ap{flex-direction:column!important;gap:4px!important;height:56px!important;font-size:11px!important;padding-inline:4px!important}
+ .grid3 .ap svg{width:20px!important;height:20px!important}
+ #list .sechead .pills .pill{padding-inline:6px!important;font-size:10px!important}
+ #list .sechead .chev{margin-left:4px}
+ #tb th{letter-spacing:0;font-size:10px}
+}
+@container side (max-width:440px){
+ #tb td,#list th{padding-inline:4px!important}
+ .sx3{display:none}
+ .mk2{gap:1px!important;margin-left:4px!important;font-size:12px!important}
+ #tb td:nth-child(2) .cell .t{min-width:0}
+ .cell .em{margin-right:4px!important}
+ .cell .vid{margin-left:6px!important;gap:2px!important}
+ .grid6 .ap{font-size:10px!important;padding-inline:1px!important;letter-spacing:-.01em}
+ #list .sechead .nw{display:none}
+}
+@container side (max-width:440px){
+ .cell .vid{font-size:14px!important}
+ .cell .em{font-size:13px!important}
+ #list th{overflow:visible!important;text-overflow:clip!important;font-size:9.5px!important;padding-inline:4px!important;letter-spacing:0!important}
+}
+@container side (max-width:440px){
+ header.top{padding-inline:12px!important;column-gap:6px!important}
+ header.top h1{font-size:14px!important}
+ header.top .upd #cnt{font-size:12px}
+ header.top .upd{gap:5px!important}
+ #cnt .ln{gap:.25em}
+ header.top .lw img,header.top .lw{max-width:64px!important}
+}
 </style>
 </head>
 <body>
 <div class="wrap">
-  <header class="top">
-    <div class="upd"><span id="net" class="on">● онлайн</span> · <span id="cnt">0 снято</span></div>
-    <h1 id="ttl">Пульт съёмки</h1>
-    <div class="lw" id="logoBtn" role="button" tabindex="0" aria-label="Меню" style="cursor:pointer"><img class="logo" alt="motion shots" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAKoAAAAuBAMAAABKeZ9/AAAAMFBMVEUAAAD/awD/agBgYGj4+Pf/aQD/aQBbW2FbW2P///////+NjZGVlZmjo6X///+urq/XiHM6AAAAEHRSTlMA8xv9FVqeKFqeXt2hYNgntk25SAAABTFJREFUeNqtl09sFFUcxz/zOrNAC90Z3BIN/pmuFDQSHTPcCnFqhsS0pW4JJVEPtkQOGg+cRBMTG8PJExouYEJqsqItDUyyxZi01RHagwHDkkCigGXBoAlFOgSE2pnteJjtsikDMWHead68N5/3e9/3+/3ebySilv7lEtKzfS6JtLoK9NTllU/wp3WlRGItffvCuAeUT/6YHBR/bMwCYMtoMUGquaBnMJ4IUABo1e7SxuSMvVCosjp/TMpW+bKqL/S/L1uPzMzqMrBsdknVoYJnHDV2JlMtfozbCX2q5nm+BLS0BQKW3FhdY9+ueGFf8sT1V+P8fUaveQbA4LaAzd/fMO5NO377gTtzYt5JsTNl5N27ltVuaVnsPBWsMAbrK6XFK5xZnxG8tou7ePfplRU9umjRgZatOlnQzziIliyIrNiqA4geHZ3sVkD0ZBE6gpYslx4LkE+YpmmuuKfsKQBSWp+2sltr0lmraU00a1qPpotuTcuR0vq0HQDdWpPevKpP24Ho07Sc0LSmtdoqnawudf4FwOcbq9QNAM0V69NX3nbgFcklcz2dmgZ5utkD5RqINKQlD+TptdMg/51GesXl9QEQ30Rff2jVKAhAt4qcwVjjtGU4fpZuCVoVzQp06FZ9oI62bSWDNgvRKmtWoFuKqkqWC4iK2Hc/XiStcvAqrb+Drxy5YFHiRgnhtE+NYKAcvApQRh0H+UgRnI6pEeYJp5DPlCqxtXQQ2P1kxdqIboToFAEjiLJwcbXyBx5lMEJWKwC5oy+iloE6XMCgjOtblYg98NHLQHndqXJtAJTxlVIdRRWgXHGaYmUIgPlJJgGMhVEVLueO6oBg6acNt/ph+eA60wO4WaOuFJkedUIwkKN1QkCctyThdFWdtQg8PYkBCGa/akQFnvt2uQGsEFVzwyhOsmudLl8pGZQ5nu1QoqAE1uw45kcGhLya7VCuOF3in2AhZ5UaMYD3n5dVIFQAhNOFAb7COX9mWnF1oEwunHGDK05XJMILRxuUaC/l3NEZtxOQgygVCA9073EI+wMXYGZ5jbQ6pYs56CwRojI/CUpjVZ9z0FkHwumanwTlB/ACkJ2KD2inj4FU8dNilIMyLmctpI3M/2S3HUTexITK+YxdXyLjMtEInM/YP5TtIhmXixm7voRdnM/YDVH6ag3LBdM0N0XQFYlcXDKzG2r7N35Ohlppu08ApH/aA7Bk1yNS3QogOqRTv0V3uPZI0JAtJ03TNE3DAgjGrKTubftiwTTNcY9PLsaULrYNIOftqGfZdt6mvbq4bC0MLbq5x9YcKMIHq09uLD1h3DfhvSELwDsEQH1vPd4A71SH23sXhu6rXQq/AoZYs2f9/TuZfis/eGC/tSocHJL30evlUDnAG/bgvqH6/OA+/rXUuSErjsqGvTBrNsdWr6MpS1a3W5KV3wyenEvdUeZo2tnWE9qptlWo2z3lmhtLvflZPxhn43ykG3y1F2fOH+0Zljt7nFBVhqd7lZCvO/Lfbe/tJaUMxyoAhf391L0be5hDTjBNGgep02VOcXaGh7dJ1sDh0dGO0dt5nzSH8w+gMtK+l1teDHTkuuNoDKiqwxyp4TH/y4GG1Jx/502PYb/ek0Bt+O6BsVWXzvefjqEeCibuyP6oT2CPMecwYbl35UAe2z525IvgUCD7XxJMPLQ2bn1o8dq+6KTt//d3UDA3JRRa9+4Tbj7FnT0k3lYUzNazyWO3FMyNXvLYcsEcT56KZRpJaLCoVl6+jmUjatK2psMLrQl413+uCMJ8u2JSEQAAAABJRU5ErkJggg=="></div>
-  </header>
+  
 
   <section id="list" class="foldable">
     <div class="sechead">
@@ -442,6 +508,12 @@ header.top .upd{overflow:visible!important;text-box:none!important;display:flex!
     </div>
   </section>
 
+  <div class="side">
+  <header class="top">
+    <div class="upd"><span id="net" class="on">● онлайн</span> · <span id="cnt">0 снято</span></div>
+    <h1 id="ttl">Пульт съёмки</h1>
+    <div class="lw" id="logoBtn" role="button" tabindex="0" aria-label="Меню" style="cursor:pointer"><img class="logo" alt="motion shots" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAKoAAAAuBAMAAABKeZ9/AAAAMFBMVEUAAAD/awD/agBgYGj4+Pf/aQD/aQBbW2FbW2P///////+NjZGVlZmjo6X///+urq/XiHM6AAAAEHRSTlMA8xv9FVqeKFqeXt2hYNgntk25SAAABTFJREFUeNqtl09sFFUcxz/zOrNAC90Z3BIN/pmuFDQSHTPcCnFqhsS0pW4JJVEPtkQOGg+cRBMTG8PJExouYEJqsqItDUyyxZi01RHagwHDkkCigGXBoAlFOgSE2pnteJjtsikDMWHead68N5/3e9/3+/3ebySilv7lEtKzfS6JtLoK9NTllU/wp3WlRGItffvCuAeUT/6YHBR/bMwCYMtoMUGquaBnMJ4IUABo1e7SxuSMvVCosjp/TMpW+bKqL/S/L1uPzMzqMrBsdknVoYJnHDV2JlMtfozbCX2q5nm+BLS0BQKW3FhdY9+ueGFf8sT1V+P8fUaveQbA4LaAzd/fMO5NO377gTtzYt5JsTNl5N27ltVuaVnsPBWsMAbrK6XFK5xZnxG8tou7ePfplRU9umjRgZatOlnQzziIliyIrNiqA4geHZ3sVkD0ZBE6gpYslx4LkE+YpmmuuKfsKQBSWp+2sltr0lmraU00a1qPpotuTcuR0vq0HQDdWpPevKpP24Ho07Sc0LSmtdoqnawudf4FwOcbq9QNAM0V69NX3nbgFcklcz2dmgZ5utkD5RqINKQlD+TptdMg/51GesXl9QEQ30Rff2jVKAhAt4qcwVjjtGU4fpZuCVoVzQp06FZ9oI62bSWDNgvRKmtWoFuKqkqWC4iK2Hc/XiStcvAqrb+Drxy5YFHiRgnhtE+NYKAcvApQRh0H+UgRnI6pEeYJp5DPlCqxtXQQ2P1kxdqIboToFAEjiLJwcbXyBx5lMEJWKwC5oy+iloE6XMCgjOtblYg98NHLQHndqXJtAJTxlVIdRRWgXHGaYmUIgPlJJgGMhVEVLueO6oBg6acNt/ph+eA60wO4WaOuFJkedUIwkKN1QkCctyThdFWdtQg8PYkBCGa/akQFnvt2uQGsEFVzwyhOsmudLl8pGZQ5nu1QoqAE1uw45kcGhLya7VCuOF3in2AhZ5UaMYD3n5dVIFQAhNOFAb7COX9mWnF1oEwunHGDK05XJMILRxuUaC/l3NEZtxOQgygVCA9073EI+wMXYGZ5jbQ6pYs56CwRojI/CUpjVZ9z0FkHwumanwTlB/ACkJ2KD2inj4FU8dNilIMyLmctpI3M/2S3HUTexITK+YxdXyLjMtEInM/YP5TtIhmXixm7voRdnM/YDVH6ag3LBdM0N0XQFYlcXDKzG2r7N35Ohlppu08ApH/aA7Bk1yNS3QogOqRTv0V3uPZI0JAtJ03TNE3DAgjGrKTubftiwTTNcY9PLsaULrYNIOftqGfZdt6mvbq4bC0MLbq5x9YcKMIHq09uLD1h3DfhvSELwDsEQH1vPd4A71SH23sXhu6rXQq/AoZYs2f9/TuZfis/eGC/tSocHJL30evlUDnAG/bgvqH6/OA+/rXUuSErjsqGvTBrNsdWr6MpS1a3W5KV3wyenEvdUeZo2tnWE9qptlWo2z3lmhtLvflZPxhn43ykG3y1F2fOH+0Zljt7nFBVhqd7lZCvO/Lfbe/tJaUMxyoAhf391L0be5hDTjBNGgep02VOcXaGh7dJ1sDh0dGO0dt5nzSH8w+gMtK+l1teDHTkuuNoDKiqwxyp4TH/y4GG1Jx/502PYb/ek0Bt+O6BsVWXzvefjqEeCibuyP6oT2CPMecwYbl35UAe2z525IvgUCD7XxJMPLQ2bn1o8dq+6KTt//d3UDA3JRRa9+4Tbj7FnT0k3lYUzNazyWO3FMyNXvLYcsEcT56KZRpJaLCoVl6+jmUjatK2psMLrQl413+uCMJ8u2JSEQAAAABJRU5ErkJggg=="></div>
+  </header>
   <section id="who">
     <div class="now"><span class="pl-logo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></span><h2 id="cname"></h2><span class="pick" id="csel"></span><span id="cwhat"></span></div>
   </section>
@@ -487,6 +559,7 @@ header.top .upd{overflow:visible!important;text-box:none!important;display:flex!
         <span class="li"><span class="ic"><span class="slot"><span class="ej">⚠️</span></span></span><span class="t2">5+ регистраций, 0 покупок</span></span>
       </div>
   </section>
+  </div>
 </div>
 
 <div class="overlay" id="menu" hidden>
