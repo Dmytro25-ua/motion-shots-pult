@@ -771,7 +771,7 @@ function vc(g,k){const v=vlist(g)[k];if(!v)return'';const f=doneOf(g)[v];let s='
 const left=x=>x.st&&x.ord.some(v=>!doneOf(x)[v]);
 
 function what(g,v){if(!g.st||!g.ord.includes(v))return'';
- const fmt=g.fmt==='📱'?' 9х16':g.fmt==='🖥'?' 16х9':'';
+ const f=(g.vfmt&&g.vfmt[v])||g.fmt;const fmt=f==='📱'?' 9х16':f==='🖥'?' 16х9':'';
  if(!g.vid.includes(v))return'(📷 Фото)';
  return (g.vonly||[]).includes(v)?`(🎥 Видео${fmt})`:`(🎥 Видео${fmt} + 📷 Фото)`}
 // --- «откуда значки»: нажал на фамилию — панель выезжает вверх (12.12) ---
