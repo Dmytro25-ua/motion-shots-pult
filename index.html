@@ -553,6 +553,17 @@ html.phoneL .side{zoom:1.3}
 #who .now > .l2{gap:10px}
 #who .now #csel,#who .now #cwhat{flex-basis:auto!important;flex:none!important;min-height:0}
 #who .now #cwhat:empty{display:none!important}
+/* выбор номера папки по цифрам (17.12) */
+#ctl .fold{cursor:pointer}
+#fpick .fcard{width:min(420px,100%);border-top-color:var(--good,#22c55e);justify-items:center}
+#fpick .fcols{display:flex;gap:14px;justify-content:center}
+#fpick .fcol{display:flex;flex-direction:column;align-items:center;gap:10px}
+#fpick .fbtn{width:88px;height:72px;border-radius:18px;border:2px solid #22c55e;background:#0f1a12;color:#4ade80;display:grid;place-items:center;cursor:pointer}
+#fpick .fbtn svg{width:36px;height:36px}
+#fpick .fdig{font:700 96px/1 var(--f-mono,monospace);color:#fff;width:88px;text-align:center}
+#fpick .frow{justify-content:center;width:100%}
+#fpick .frow .btn{height:56px;padding:0 28px;font-size:18px;flex:1}
+#fpick h2{justify-content:center}
 
 /* копии узких правил для правой колонки */
 @container side (max-width:640px){.lg{font-size:12px}.ap{font-size:11px}.grid3 .ap{font-size:12px}.eb{font-size:10px}.logo{height:22px}.shot{font-size:26px}}
@@ -691,6 +702,13 @@ html.phoneL .side{zoom:1.3}
     <div class="hint">Сфотографируй этот экран камерой · нажми, чтобы закрыть</div>
   </div>
 </div>
+<div class="overlay" id="fpick" hidden>
+  <div class="card fcard" role="dialog" aria-label="Номер папки">
+    <h2><span class="ht">Номер папки</span></h2>
+    <div class="fcols"><div class="fcol"><button type="button" class="fbtn" data-d="0" data-s="1" aria-label="Разряд 1 плюс"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5v14" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button><b class="fdig" id="fd0">1</b><button type="button" class="fbtn" data-d="0" data-s="-1" aria-label="Разряд 1 минус"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button></div><div class="fcol"><button type="button" class="fbtn" data-d="1" data-s="1" aria-label="Разряд 2 плюс"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5v14" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button><b class="fdig" id="fd1">1</b><button type="button" class="fbtn" data-d="1" data-s="-1" aria-label="Разряд 2 минус"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button></div><div class="fcol"><button type="button" class="fbtn" data-d="2" data-s="1" aria-label="Разряд 3 плюс"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5v14" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button><b class="fdig" id="fd2">1</b><button type="button" class="fbtn" data-d="2" data-s="-1" aria-label="Разряд 3 минус"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button></div></div>
+    <div class="row frow"><button type="button" class="btn ghost" id="fcancel"><span class="t">Отмена</span></button><button type="button" class="btn" id="fok"><span class="t">Готово</span></button></div>
+  </div>
+</div>
 
 <script>
 {
@@ -817,6 +835,14 @@ const pickAp=e=>{const b=e.target.closest('[data-v]');if(!b)return;sel=b.dataset
 $('aps').addEventListener('click',pickAp);$('aps2').addEventListener('click',pickAp);
 $('minus').addEventListener('click',()=>{st.folder=Math.max(1,st.folder-1);draw()});
 $('plus').addEventListener('click',()=>{st.folder++;draw()});
+// номер папки — нажал на число: крупно, + и − на каждой цифре (17.12)
+let fv=[1,0,1];
+const fdraw=()=>fv.forEach((d,i)=>$('fd'+i).textContent=d);
+document.querySelector('#ctl .fold').addEventListener('click',()=>{const n=Math.min(999,Math.max(100,st.folder));fv=String(n).split('').map(Number);fdraw();$('fpick').hidden=false});
+$('fpick').addEventListener('click',e=>{const b=e.target.closest('.fbtn');
+ if(b){const i=+b.dataset.d,sg=+b.dataset.s;if(i===0)fv[0]=((fv[0]-1+sg+9)%9)+1;else fv[i]=(fv[i]+sg+10)%10;fdraw();return}
+ if(e.target.closest('#fok')){st.folder=fv[0]*100+fv[1]*10+fv[2];$('fpick').hidden=true;draw();return}
+ if(e.target.closest('#fcancel')||e.target===$('fpick'))$('fpick').hidden=true});
 function push(t){const q=Q();q.push(t);setQ(q);sync()}
 $('shot').addEventListener('click',()=>{
  const ex=EX.includes(sel),g=G[cur];if(!ex&&!g)return;
