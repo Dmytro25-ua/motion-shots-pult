@@ -830,7 +830,7 @@ function drawWhy(g){let b=$('whybox');if(!b){b=document.createElement('div');b.i
  if(g&&!g.sp&&!g.extra&&API){const ad=!g.st,un=g.padd;
   if(un&&!ad){const vs=(g.ord.length?g.ord:g.vids).filter(x=>x!=='вид');const cur0=String(typeof g.padd==='string'?g.padd:'');
    const pick=v=>{const m=cur0.split(';').map(x=>x.trim()).find(x=>x.split(/\s*[—–-]\s*/)[0]===v);return m?m.replace(/^.+?\s*[—–-]\s*/,''):'📸 фото'};
-   const opts=['📸 фото'].concat(L&&L.video?['🎥 відео 9:16','🎥 відео 16:9','🎥📸 відео + фото 9:16','🎥📸 відео + фото 16:9']:[]);
+   const opts=['📸 фото'].concat((LS.get('list:'+EV,{})||{}).video?['🎥 відео 9:16','🎥 відео 16:9','🎥📸 відео + фото 9:16','🎥📸 відео + фото 16:9']:[]);
    b.innerHTML+='<div class="kindbox"><div class="kh">Вид съёмки</div>'+vs.map(v=>`<label class="kr"><span>${esc(v)}</span><select data-kv="${esc(v)}">${opts.map(o=>`<option${o===pick(v)?' selected':''}>${o}</option>`).join('')}</select></label>`).join('')+'<button type="button" class="addbtn" id="kindb">💾 Сохранить вид съёмки</button></div>'}
   if(ad||un)b.innerHTML+=`<button type="button" class="addbtn${un&&!ad?' un':''}" id="addb">${ad?'➕ Добавить в список (вместо мамы)':'✖ Убрать из списка'}</button><div class="addmsg" id="addm"></div>`}
  b.classList.toggle('open',whyOpen&&!!g)}
