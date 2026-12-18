@@ -577,6 +577,20 @@ html.phoneL .side{zoom:1.3}
 #whybox .addmsg{font-size:13px;color:#d6d6d6;text-align:center;min-height:0}
 #whybox .addmsg:empty{display:none}
 
+/* 18.12 v17 поиск и вид съёмки */
+.srch{display:flex;flex-direction:column;gap:6px;margin:8px 0}
+#srq{width:100%;box-sizing:border-box;min-height:44px;border-radius:12px;border:1px solid #3a3a3a;background:#161616;color:#fff;font-size:16px;padding:0 14px}
+#srr{display:flex;flex-direction:column;gap:6px}
+#srr:empty{display:none}
+.srh{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:2px;min-height:48px;padding:6px 14px;border-radius:12px;border:1px solid #3a3a3a;background:#1e1e1e;color:#9a9a9a;text-align:left;font-size:16px}
+.srh.reg,.srh.day{color:#fff;border-color:#6fda44}
+.srh .sm{font-size:12px;color:#a5a5a5}
+.srn{font-size:13px;color:#a5a5a5;text-align:center;padding:6px}
+#whybox .kindbox{margin-top:10px;display:flex;flex-direction:column;gap:8px}
+#whybox .kh{font-weight:700;font-size:14px;color:#fff}
+#whybox .kr{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:14px;color:#d6d6d6}
+#whybox .kr select{min-height:40px;border-radius:10px;background:#1e1e1e;color:#fff;border:1px solid #3a3a3a;font-size:15px;padding:0 8px;max-width:65%}
+
 /* копии узких правил для правой колонки */
 @container side (max-width:640px){.lg{font-size:12px}.ap{font-size:11px}.grid3 .ap{font-size:12px}.eb{font-size:10px}.logo{height:22px}.shot{font-size:26px}}
 @container side (max-width:640px){header.top{grid-template-columns:1fr 1fr;grid-template-areas:"s l" "t t"}header.top .upd{grid-area:s}header.top .lw{grid-area:l}header.top h1{grid-area:t;font-size:22px}header.top .upd{font-size:11px}header.top .logo{height:20px}}
@@ -813,12 +827,22 @@ function drawWhy(g){let b=$('whybox');if(!b){b=document.createElement('div');b.i
  const L=g?(g.why&&g.why.length?g.why:['Нет данных — обновите список при интернете']):[];
  b.innerHTML=g?'<div class="wh">'+esc(g.sur+' '+g.name)+(g.year?' · '+esc(g.year):'')+(g.cat?' · '+esc(g.cat):'')+'</div>'+L.map(x=>{const m=String(x).match(/^((?:\p{Extended_Pictographic}\uFE0F?)+)\s*(.*)$/u);
   return '<div class="wl"><span class="ic">'+(m?ejs(m[1]):'')+'</span><span class="t2">'+esc(m?m[2]:x)+'</span></div>'}).join(''):'';
- if(g&&!g.sp&&!g.extra&&API){const ad=!g.st,un=g.padd;if(ad||un)b.innerHTML+=`<button type="button" class="addbtn${un&&!ad?' un':''}" id="addb">${ad?'➕ Добавить в список (вместо мамы)':'✖ Убрать из списка'}</button><div class="addmsg" id="addm"></div>`}
+ if(g&&!g.sp&&!g.extra&&API){const ad=!g.st,un=g.padd;
+  if(un&&!ad){const vs=(g.ord.length?g.ord:g.vids).filter(x=>x!=='вид');const cur0=String(typeof g.padd==='string'?g.padd:'');
+   const pick=v=>{const m=cur0.split(';').map(x=>x.trim()).find(x=>x.split(/\s*[—–-]\s*/)[0]===v);return m?m.replace(/^.+?\s*[—–-]\s*/,''):'📸 фото'};
+   const opts=['📸 фото'].concat(L&&L.video?['🎥 відео 9:16','🎥 відео 16:9','🎥📸 відео + фото 9:16','🎥📸 відео + фото 16:9']:[]);
+   b.innerHTML+='<div class="kindbox"><div class="kh">Вид съёмки</div>'+vs.map(v=>`<label class="kr"><span>${esc(v)}</span><select data-kv="${esc(v)}">${opts.map(o=>`<option${o===pick(v)?' selected':''}>${o}</option>`).join('')}</select></label>`).join('')+'<button type="button" class="addbtn" id="kindb">💾 Сохранить вид съёмки</button></div>'}
+  if(ad||un)b.innerHTML+=`<button type="button" class="addbtn${un&&!ad?' un':''}" id="addb">${ad?'➕ Добавить в список (вместо мамы)':'✖ Убрать из списка'}</button><div class="addmsg" id="addm"></div>`}
  b.classList.toggle('open',whyOpen&&!!g)}
 async function addGym(g,undo){const m=$('addm');if(!navigator.onLine){m.textContent='Нужен интернет';return}
  if(!undo&&!confirm('Добавить '+g.sur+' '+g.name+' в список съёмки?'))return;if(undo&&!confirm('Убрать '+g.sur+' '+g.name+' из списка?'))return;
  m.textContent='⏳ …';try{const r=await fetch(`${API}?k=${encodeURIComponent(cfg.k)}`,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({a:'add',e:EV,day,sur:g.sur,name:g.name,year:g.year,vids:(g.vids||[]).filter(x=>x!=='вид').join(', '),dev:DEV,undo:!!undo})});const j=await r.json();
   if(!j.ok)throw new Error(j.err);$('log').textContent=(undo?'✖ ':'➕ ')+g.sur+': '+j.msg;await getList();whyOpen=false;draw()}catch(e){m.textContent='Не получилось: '+e.message}}
+async function kindGym(g){const m=$('addm');if(!navigator.onLine){m.textContent='Нужен интернет';return}
+ const bill=[...document.querySelectorAll('#whybox select[data-kv]')].map(x=>x.dataset.kv+' — '+x.value).join('; ');
+ m.textContent='⏳ …';try{const r=await fetch(`${API}?k=${encodeURIComponent(cfg.k)}`,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({a:'kind',e:EV,day,sur:g.sur,name:g.name,bill})});const j=await r.json();
+  if(!j.ok)throw new Error(j.err);$('log').textContent='🧾 '+g.sur+': '+j.msg;await getList();draw()}catch(e){m.textContent='Не получилось: '+e.message}}
+document.addEventListener('click',e=>{if(e.target.id==='kindb'){const g=G[cur];if(g)kindGym(g)}});
 document.addEventListener('click',e=>{if(e.target.id==='addb'){const g=G[cur];if(g)addGym(g,e.target.classList.contains('un'))}});
 function draw(){
  const ex=EX.includes(sel)&&!(G[cur]&&G[cur].sp);let i=0;
@@ -890,7 +914,7 @@ async function getList(){
  if(!API||!navigator.onLine)return;
  try{const r=await fetch(`${API}?a=list&e=${EV}&k=${encodeURIComponent(cfg.k)}`,{cache:'no-store'});const j=await r.json();
   if(!j.ok)throw new Error(j.err);
-  L={name:j.name,days:j.days,rows:j.rows,updated:j.updated};LS.set('list:'+EV,L);
+  L={name:j.name,days:j.days,rows:j.rows,video:!!j.video,updated:j.updated};LS.set('list:'+EV,L);
   if(!day||!L.days.includes(day))pickDefaultDay();
   const k=G[cur]&&key(G[cur]);loadDay();const ni=G.findIndex(g=>key(g)===k);if(ni>=0)cur=ni;
   online=true;draw();
@@ -1054,6 +1078,21 @@ loadDay();draw();toCur();getList();sync();
  let q=0;const later=()=>{clearTimeout(q);q=setTimeout(fit,30)};
  new MutationObserver(later).observe(n,{childList:true,subtree:true,characterData:true});
  window.addEventListener('resize',later);if(document.fonts)document.fonts.ready.then(later);later();
+})();
+
+// v17: поиск по фамилии (все дни соревнования)
+(function(){const sec=$('list');if(!sec)return;const head=sec.querySelector('.sechead');const w=document.createElement('div');w.className='srch';
+ w.innerHTML='<input id="srq" type="search" inputmode="search" autocomplete="off" placeholder="🔍 Поиск по фамилии"><div id="srr"></div>';head.after(w);
+ const nk=t=>String(t||'').toLowerCase().replace(/[ʼ’`']/g,'').replace(/[іиыї]/g,'и').replace(/[єеэё]/g,'е').replace(/й/g,'и').replace(/[ьъ]/g,'');
+ const q=$('srq'),out=$('srr');
+ const run=()=>{const t=nk(q.value.trim());if(t.length<2||!L){out.innerHTML='';return}
+  const hits=L.rows.filter(g=>!g.sp&&nk(g.sur).startsWith(t)).concat(L.rows.filter(g=>!g.sp&&!nk(g.sur).startsWith(t)&&nk(g.sur+' '+g.name).includes(t))).slice(0,12);
+  out.innerHTML=hits.map((g,i)=>`<button type="button" class="srh${g.st?' '+g.st:''}" data-h="${L.rows.indexOf(g)}"><span class="t">${esc(g.sur+' '+g.name)}</span><span class="sm">${esc(g.day+' · '+(g.time||'')+' · '+g.block)}</span></button>`).join('')||'<div class="srn">не найдено</div>'};
+ q.addEventListener('input',run);
+ out.addEventListener('click',e=>{const b=e.target.closest('[data-h]');if(!b)return;const g=L.rows[+b.dataset.h];
+  if(g.day!==day){save();day=g.day;LS.set('day:'+EV,day);loadDay()}
+  const i=G.findIndex(x=>key(x)===key(g));if(i>=0){cur=i;sel=def(G[cur])}
+  q.value='';out.innerHTML='';q.blur();draw();toCur()});
 })();
 
 }
