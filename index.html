@@ -782,7 +782,7 @@ const save=()=>{st.cur=cur;st.sel=sel;LS.set(`st:${EV}:${day}`,st)};
 const Q=()=>LS.get('q:'+EV,[]),setQ=q=>LS.set('q:'+EV,q);
 const doneOf=g=>st.done[key(g)]||{};
 function vlist(g){const d=doneOf(g);let v=g.vids.filter(x=>x!=='вид');Object.keys(d).forEach(x=>{if(!v.includes(x))v.push(x)});if(!v.length)v=['вид'];return v}
-function def(g){if(!g)return'БП';const d=doneOf(g);const ok=x=>x!=='вид'&&!d[x];const c=g.vids.filter(x=>g.ord.includes(x)&&ok(x)).concat(g.ord.filter(x=>!g.vids.includes(x)&&ok(x)),g.vids.filter(ok));const v=c[0]||g.vids.find(x=>x!=='вид')||(U2D[sel]?U2D[sel]:'БП');return D2U[v]||'БП'}
+function def(g){if(!g)return'БП';if(g.sp)return g.sp;const d=doneOf(g);const ok=x=>x!=='вид'&&!d[x];const c=g.vids.filter(x=>g.ord.includes(x)&&ok(x)).concat(g.ord.filter(x=>!g.vids.includes(x)&&ok(x)),g.vids.filter(ok));const v=c[0]||g.vids.find(x=>x!=='вид')||(U2D[sel]?U2D[sel]:'БП');return D2U[v]||'БП'}
 const ic=v=>`<svg viewBox="0 0 32 32" aria-hidden="true">${SV[v]||''}</svg>`;
 function vc(g,k){const v=vlist(g)[k];if(!v)return'';const f=doneOf(g)[v];let s='';
  if(g.st&&v!=='вид')s=g.ord.includes(v)?CHK:XX;
@@ -801,7 +801,7 @@ function drawWhy(g){let b=$('whybox');if(!b){b=document.createElement('div');b.i
   return '<div class="wl"><span class="ic">'+(m?ejs(m[1]):'')+'</span><span class="t2">'+esc(m?m[2]:x)+'</span></div>'}).join(''):'';
  b.classList.toggle('open',whyOpen&&!!g)}
 function draw(){
- const ex=EX.includes(sel);let i=0;
+ const ex=EX.includes(sel)&&!(G[cur]&&G[cur].sp);let i=0;
  $('ttl').innerHTML=L?`${esc(L.name)}<span class="sx3"> · ${esc(EV)}</span>`:'Пульт съёмки';
  const lt=document.querySelector('#list .ht');if(lt)lt.innerHTML='Список<span class="sx"> съёмки</span>'+(L&&L.days&&L.days.length>1?' · '+day:'');
  $('tb').innerHTML=R.map(r=>{
@@ -845,13 +845,14 @@ $('fpick').addEventListener('click',e=>{const b=e.target.closest('.fbtn');
  if(e.target.closest('#fcancel')||e.target===$('fpick'))$('fpick').hidden=true});
 function push(t){const q=Q();q.push(t);setQ(q);sync()}
 $('shot').addEventListener('click',()=>{
- const ex=EX.includes(sel),g=G[cur];if(!ex&&!g)return;
- const dv=ex?sel:U2D[sel],now=new Date();
+ const g=G[cur],spx=!!(g&&g.sp),ex=EX.includes(sel)&&!spx;if(!ex&&!g)return;
+ // v14: строка награждения/групповых из протокола — SHOT ставит ей номер папки, какая бы кнопка ни была выбрана
+ const dv=spx?g.sp:(ex?sel:U2D[sel]),now=new Date();
  const t={id:uid(),kind:'shot',t:stamp(now),day,folder:st.folder,vid:dv,dev:DEV};
  if(!ex)Object.assign(t,{g:g.sur+' '+g.name,year:g.year,cat:g.cat,block:g.block,i:cur+1});
- st.hist.push({id:t.id,cur,sel,folder:st.folder,k:ex?null:key(g),prev:ex?null:(doneOf(g)[dv]||null)});
+ st.hist.push({id:t.id,cur,sel,dv,folder:st.folder,k:ex?null:key(g),prev:ex?null:(doneOf(g)[dv]||null)});
  if(st.hist.length>400)st.hist.shift();
- $('log').textContent=`${stamp(now).slice(11,19)} · папка ${st.folder} · ${sel}${ex?'':' · '+g.sur+' '+g.name}`;
+ $('log').textContent=`${stamp(now).slice(11,19)} · папка ${st.folder} · ${spx?dv:sel}${ex?'':' · '+g.sur+' '+g.name}`;
  if(!ex){(st.done[key(g)]=st.done[key(g)]||{})[dv]=st.folder;cur=Math.min(cur+1,G.length-1)}
  push(t);
  const f=st.folder;st.folder++;sel=ex?sel:def(G[cur]);draw();toCur();
@@ -859,7 +860,7 @@ $('shot').addEventListener('click',()=>{
 });
 $('undo').addEventListener('click',()=>{const h=st.hist.pop();if(!h)return;
  cur=h.cur;sel=h.sel;st.folder=h.folder;
- if(h.k){const dv=U2D[h.sel];const d=st.done[h.k]||{};if(h.prev)d[dv]=h.prev;else delete d[dv];st.done[h.k]=d}
+ if(h.k){const dv=h.dv||U2D[h.sel];const d=st.done[h.k]||{};if(h.prev)d[dv]=h.prev;else delete d[dv];st.done[h.k]=d}
  const q=Q(),i=q.findIndex(x=>x.id===h.id);
  if(i>=0){q.splice(i,1);setQ(q)}else push({id:uid(),kind:'undo',ref:h.id,t:stamp(new Date()),day,dev:DEV});
  $('log').textContent='Отменено: папка '+h.folder+' · '+h.sel;draw();toCur()});
@@ -970,7 +971,8 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 $('who').addEventListener('click',e=>{if(e.target.closest('#whybox'))return;whyOpen=!whyOpen;$('whybox')&&$('whybox').classList.toggle('open',whyOpen)});
 document.querySelectorAll('.foldable > .sechead').forEach(h=>h.addEventListener('click',()=>h.parentElement.classList.toggle('folded')));
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
-if(L&&!day)pickDefaultDay();
+{const t=new Date(),td=pad(t.getDate())+'.'+pad(t.getMonth()+1);if(L&&(!day||(L.days.includes(td)&&LS.get('dayon:'+EV,'')!==td)))pickDefaultDay();LS.set('dayon:'+EV,td)}// v14: новый день съёмки — открываем сегодняшний
+
 loadDay();draw();toCur();getList();sync();
 
 // телефон боком: рисуем как большой экран (≈1350 px) и пропорционально ужимаем под экран (12.12)
