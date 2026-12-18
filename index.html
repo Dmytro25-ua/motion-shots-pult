@@ -825,7 +825,9 @@ function loadDay(){
 }
 const save=()=>{st.cur=cur;st.sel=sel;LS.set(`st:${EV}:${day}`,st)};
 const Q=()=>LS.get('q:'+EV,[]),setQ=q=>LS.set('q:'+EV,q);
-const doneOf=g=>st.done[key(g)]||{};
+// 18.12: SHOT с других устройств (телефон) — из таблицы нажатий, раз в минуту; свои отметки поверх
+let RM=LS.get('rm:'+EV,{});
+const doneOf=g=>{const r=RM[key(g)],d=st.done[key(g)];return r?Object.assign({},r,d||{}):(d||{})};
 function vlist(g){const d=doneOf(g);let v=g.vids.filter(x=>x!=='вид');Object.keys(d).forEach(x=>{if(!v.includes(x))v.push(x)});if(!v.length)v=['вид'];return v}
 function def(g){if(!g)return'БП';if(g.sp)return g.sp;const d=doneOf(g);const ok=x=>x!=='вид'&&!d[x];const c=g.vids.filter(x=>g.ord.includes(x)&&ok(x)).concat(g.ord.filter(x=>!g.vids.includes(x)&&ok(x)),g.vids.filter(ok));const v=c[0]||g.vids.find(x=>x!=='вид')||(U2D[sel]?U2D[sel]:'БП');return D2U[v]||'БП'}
 const EXL={"Награждение":"Награды","Групповые":"Группы"};
@@ -938,7 +940,7 @@ async function getList(){
   newRegs();
   if(!day||!L.days.includes(day))pickDefaultDay();
   const k=G[cur]&&key(G[cur]);loadDay();const ni=G.findIndex(g=>key(g)===k);if(ni>=0)cur=ni;
-  online=true;draw();
+  online=true;draw();pullTaps();
  }catch(e){online=false;draw()}
 }
 async function sync(){
@@ -974,6 +976,19 @@ window.addEventListener('online',()=>{online=true;sync();getList()});
 window.addEventListener('offline',()=>{online=false;draw()});
 setInterval(()=>{sync();},15000);
 setInterval(()=>{getList()},60000);
+async function pullTaps(){
+ if(!API||!navigator.onLine||!L)return;
+ try{const r=await fetch(`${API}?a=taps&e=${EV}&k=${encodeURIComponent(cfg.k)}`,{cache:'no-store'});const j=await r.json();if(!j.ok)return;
+  const idx={};L.rows.forEach(g=>{idx[g.day+'|'+g.sur+' '+g.name+'|'+g.year]=key(g)});
+  const rm={};let mx={};
+  (j.taps||[]).forEach(t=>{if(t.dev===DEV||t.undone||t.kind!=='shot')return;const f=+t.folder;if(f&&(!mx[t.day]||f>mx[t.day]))mx[t.day]=f;
+   const k=idx[t.day+'|'+t.g+'|'+t.year];if(!k||!t.vid)return;const d=rm[k]=rm[k]||{};if(!d[t.vid]||f>d[t.vid])d[t.vid]=f});
+  RM=rm;LS.set('rm:'+EV,RM);
+  if(mx[day]&&mx[day]+1>st.folder){st.folder=mx[day]+1;save()}
+  draw();
+ }catch(e){}
+}
+setTimeout(pullTaps,1500);
 
 // ---- меню (тап по логотипу) ----
 function openMenu(){
