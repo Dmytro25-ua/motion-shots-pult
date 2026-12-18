@@ -598,6 +598,18 @@ html.phoneL .side{zoom:1.3}
 .srch[hidden]{display:none!important}
 @media (max-width:520px){#list .sechead .pills .pill:has(#skip){display:none}}
 
+/* 18.12 предохранитель: новая регистрация — красная плашка сверху */
+#nbar{position:fixed;z-index:60;left:max(10px,env(safe-area-inset-left,0px));right:max(10px,env(safe-area-inset-right,0px));top:calc(env(safe-area-inset-top,0px) + 8px);display:flex;flex-direction:column;gap:8px;pointer-events:none}
+#nbar[hidden]{display:none!important}
+#nbar .nbi{pointer-events:auto;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:3px;width:100%;padding:12px 14px;border-radius:16px;border:3px solid #ff4d4d;background:#5a0f0f;color:#fff;box-shadow:0 6px 24px rgba(0,0,0,.6);animation:nbp 1.2s ease-in-out infinite;font:inherit}
+#nbar .nbt{font-size:13px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#ffb3b3}
+#nbar .nbn{font-size:22px;font-weight:800;line-height:1.15}
+#nbar .nbs{font-size:14px;color:#ffd6d6;line-height:1.3}
+#nbar .nbg{font-size:12px;color:#ff9a9a}
+@keyframes nbp{0%,100%{border-color:#ff4d4d}50%{border-color:#ffd0d0}}
+#tb tr{scroll-margin-top:64px;scroll-margin-bottom:8px}
+#nbar .nbs .ej{display:inline-block!important;vertical-align:-.12em}
+
 /* копии узких правил для правой колонки */
 @container side (max-width:640px){.lg{font-size:12px}.ap{font-size:11px}.grid3 .ap{font-size:12px}.eb{font-size:10px}.logo{height:22px}.shot{font-size:26px}}
 @container side (max-width:640px){header.top{grid-template-columns:1fr 1fr;grid-template-areas:"s l" "t t"}header.top .upd{grid-area:s}header.top .lw{grid-area:l}header.top h1{grid-area:t;font-size:22px}header.top .upd{font-size:11px}header.top .logo{height:20px}}
@@ -923,6 +935,7 @@ async function getList(){
  try{const r=await fetch(`${API}?a=list&e=${EV}&k=${encodeURIComponent(cfg.k)}`,{cache:'no-store'});const j=await r.json();
   if(!j.ok)throw new Error(j.err);
   L={name:j.name,days:j.days,rows:j.rows,video:!!j.video,updated:j.updated};LS.set('list:'+EV,L);
+  newRegs();
   if(!day||!L.days.includes(day))pickDefaultDay();
   const k=G[cur]&&key(G[cur]);loadDay();const ni=G.findIndex(g=>key(g)===k);if(ni>=0)cur=ni;
   online=true;draw();
@@ -942,6 +955,20 @@ async function sync(){
  }catch(e){online=false}
  syncing=false;draw();if(online&&more)setTimeout(sync,300);
 }
+// 18.12 предохранитель: новая регистрация в день съёмки — красная плашка сверху, пока не нажмёшь (случай «Леона Леона»)
+function newRegs(){if(!L)return;const ks=L.rows.filter(g=>g.st==='day'&&!g.sp&&!g.padd).map(key);
+ let seen=LS.get('seen:'+EV,null);if(!seen){LS.set('seen:'+EV,ks);return}
+ const nb=LS.get('nb:'+EV,[]);ks.forEach(k=>{if(!seen.includes(k)&&!nb.includes(k))nb.push(k)});
+ LS.set('seen:'+EV,[...new Set(seen.concat(ks))]);LS.set('nb:'+EV,nb);drawNb()}
+function drawNb(){let b=$('nbar');if(!b){b=document.createElement('div');b.id='nbar';document.body.appendChild(b)}
+ const nb=LS.get('nb:'+EV,[]),rs=nb.map(k=>L&&L.rows.find(g=>key(g)===k)).filter(Boolean);
+ b.hidden=!rs.length;
+ b.innerHTML=rs.map(g=>{const w=(g.why||[]).find(x=>/^[❓❗]/.test(x));
+  return `<button type="button" class="nbi" data-k="${esc(key(g))}"><span class="nbt">🆕 Нова реєстрація</span><span class="nbn">${esc(g.sur+' '+g.name)}${g.year?' · '+esc(g.year):''}</span><span class="nbs">${esc(g.day+' · '+(g.time?g.time+' · ':'')+g.block)}${w?'<br>'+esc(w.slice(1).trim()):''}</span><span class="nbg">нажми — перейти к ней</span></button>`}).join('')}
+document.addEventListener('click',e=>{const it=e.target.closest('#nbar .nbi');if(!it)return;const k=it.dataset.k;
+ LS.set('nb:'+EV,LS.get('nb:'+EV,[]).filter(x=>x!==k));
+ const g=L&&L.rows.find(x=>key(x)===k);if(g){if(g.day!==day){day=g.day;LS.set('day:'+EV,day);loadDay()}const i=G.findIndex(x=>key(x)===k);if(i>=0){cur=i;sel=def(G[cur])}}
+ drawNb();draw();toCur()});
 function pickDefaultDay(){if(!L||!L.days.length)return;const t=new Date(),td=pad(t.getDate())+'.'+pad(t.getMonth()+1);day=L.days.includes(td)?td:L.days[0];LS.set('day:'+EV,day)}
 window.addEventListener('online',()=>{online=true;sync();getList()});
 window.addEventListener('offline',()=>{online=false;draw()});
@@ -1025,7 +1052,7 @@ document.querySelectorAll('.foldable > .sechead').forEach(h=>h.addEventListener(
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 {const t=new Date(),td=pad(t.getDate())+'.'+pad(t.getMonth()+1);if(L&&(!day||(L.days.includes(td)&&LS.get('dayon:'+EV,'')!==td)))pickDefaultDay();LS.set('dayon:'+EV,td)}// v14: новый день съёмки — открываем сегодняшний
 
-loadDay();draw();toCur();getList();sync();
+loadDay();draw();toCur();drawNb();getList();sync();
 
 // телефон боком: рисуем как большой экран (≈1350 px) и пропорционально ужимаем под экран (12.12)
 (function(){
