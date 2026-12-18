@@ -571,6 +571,12 @@ html.phoneL .side{zoom:1.3}
 #aps2.grid3 .ap svg{width:20px!important;height:20px!important}
 @media (max-width:400px){#aps2.grid3 .ap{font-size:10px!important}}
 
+/* 18.12 v16 ➕ добавить в список */
+#whybox .addbtn{margin-top:10px;width:100%;min-height:48px;border-radius:12px;border:2px solid #6fda44;background:#1d2b16;color:#fff;font-size:16px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:6px}
+#whybox .addbtn.un{border-color:#d9534f;background:#2b1616}
+#whybox .addmsg{font-size:13px;color:#d6d6d6;text-align:center;min-height:0}
+#whybox .addmsg:empty{display:none}
+
 /* копии узких правил для правой колонки */
 @container side (max-width:640px){.lg{font-size:12px}.ap{font-size:11px}.grid3 .ap{font-size:12px}.eb{font-size:10px}.logo{height:22px}.shot{font-size:26px}}
 @container side (max-width:640px){header.top{grid-template-columns:1fr 1fr;grid-template-areas:"s l" "t t"}header.top .upd{grid-area:s}header.top .lw{grid-area:l}header.top h1{grid-area:t;font-size:22px}header.top .upd{font-size:11px}header.top .logo{height:20px}}
@@ -807,7 +813,13 @@ function drawWhy(g){let b=$('whybox');if(!b){b=document.createElement('div');b.i
  const L=g?(g.why&&g.why.length?g.why:['Нет данных — обновите список при интернете']):[];
  b.innerHTML=g?'<div class="wh">'+esc(g.sur+' '+g.name)+(g.year?' · '+esc(g.year):'')+(g.cat?' · '+esc(g.cat):'')+'</div>'+L.map(x=>{const m=String(x).match(/^((?:\p{Extended_Pictographic}\uFE0F?)+)\s*(.*)$/u);
   return '<div class="wl"><span class="ic">'+(m?ejs(m[1]):'')+'</span><span class="t2">'+esc(m?m[2]:x)+'</span></div>'}).join(''):'';
+ if(g&&!g.sp&&!g.extra&&API){const ad=!g.st,un=g.padd;if(ad||un)b.innerHTML+=`<button type="button" class="addbtn${un&&!ad?' un':''}" id="addb">${ad?'➕ Добавить в список (вместо мамы)':'✖ Убрать из списка'}</button><div class="addmsg" id="addm"></div>`}
  b.classList.toggle('open',whyOpen&&!!g)}
+async function addGym(g,undo){const m=$('addm');if(!navigator.onLine){m.textContent='Нужен интернет';return}
+ if(!undo&&!confirm('Добавить '+g.sur+' '+g.name+' в список съёмки?'))return;if(undo&&!confirm('Убрать '+g.sur+' '+g.name+' из списка?'))return;
+ m.textContent='⏳ …';try{const r=await fetch(`${API}?k=${encodeURIComponent(cfg.k)}`,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({a:'add',e:EV,day,sur:g.sur,name:g.name,year:g.year,vids:(g.vids||[]).filter(x=>x!=='вид').join(', '),dev:DEV,undo:!!undo})});const j=await r.json();
+  if(!j.ok)throw new Error(j.err);$('log').textContent=(undo?'✖ ':'➕ ')+g.sur+': '+j.msg;await getList();whyOpen=false;draw()}catch(e){m.textContent='Не получилось: '+e.message}}
+document.addEventListener('click',e=>{if(e.target.id==='addb'){const g=G[cur];if(g)addGym(g,e.target.classList.contains('un'))}});
 function draw(){
  const ex=EX.includes(sel)&&!(G[cur]&&G[cur].sp);let i=0;
  $('ttl').innerHTML=L?`${esc(L.name)}<span class="sx3"> · ${esc(EV)}</span>`:'Пульт съёмки';
