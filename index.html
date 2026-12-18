@@ -565,6 +565,12 @@ html.phoneL .side{zoom:1.3}
 #fpick .frow .btn{height:56px;padding:0 28px;font-size:18px;flex:1}
 #fpick h2{justify-content:center}
 
+/* 18.12 разминка: 4 кнопки во втором ряду */
+#aps2.grid3{grid-template-columns:repeat(4,minmax(0,1fr))}
+#aps2.grid3 .ap{flex-direction:column!important;gap:4px!important;padding-inline:2px!important;font-size:11px!important;white-space:nowrap}
+#aps2.grid3 .ap svg{width:20px!important;height:20px!important}
+@media (max-width:400px){#aps2.grid3 .ap{font-size:10px!important}}
+
 /* копии узких правил для правой колонки */
 @container side (max-width:640px){.lg{font-size:12px}.ap{font-size:11px}.grid3 .ap{font-size:12px}.eb{font-size:10px}.logo{height:22px}.shot{font-size:26px}}
 @container side (max-width:640px){header.top{grid-template-columns:1fr 1fr;grid-template-areas:"s l" "t t"}header.top .upd{grid-area:s}header.top .lw{grid-area:l}header.top h1{grid-area:t;font-size:22px}header.top .upd{font-size:11px}header.top .logo{height:20px}}
@@ -746,7 +752,7 @@ function fixAlign(){document.querySelectorAll('.ej').forEach(e=>{const a=e.close
 let _fa=0;const _faq=()=>{if(!_fa)_fa=requestAnimationFrame(()=>{_fa=0;fixAlign()})};
 new MutationObserver(_faq).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['class']});addEventListener('resize',()=>{for(const k in AL)delete AL[k];_faq()});
 if(document.fonts)document.fonts.ready.then(()=>{for(const k in AL)delete AL[k];_faq()});
-const A1=["Обруч","Мяч","Булавы","Лента","Скакалка","БП"],EX=["Награждение","Групповые","Тренеры"];
+const A1=["Обруч","Мяч","Булавы","Лента","Скакалка","БП"],EX=["Разминка","Награждение","Групповые","Тренеры"];
 // кнопки по-русски, в данных — как в протоколе (укр.)
 const U2D={"Обруч":"Обруч","Мяч":"М'яч","Булавы":"Булави","Лента":"Стрічка","Скакалка":"Скакалка","БП":"БП"};
 const D2U={};Object.keys(U2D).forEach(k=>D2U[U2D[k]]=k);
@@ -783,6 +789,8 @@ const Q=()=>LS.get('q:'+EV,[]),setQ=q=>LS.set('q:'+EV,q);
 const doneOf=g=>st.done[key(g)]||{};
 function vlist(g){const d=doneOf(g);let v=g.vids.filter(x=>x!=='вид');Object.keys(d).forEach(x=>{if(!v.includes(x))v.push(x)});if(!v.length)v=['вид'];return v}
 function def(g){if(!g)return'БП';if(g.sp)return g.sp;const d=doneOf(g);const ok=x=>x!=='вид'&&!d[x];const c=g.vids.filter(x=>g.ord.includes(x)&&ok(x)).concat(g.ord.filter(x=>!g.vids.includes(x)&&ok(x)),g.vids.filter(ok));const v=c[0]||g.vids.find(x=>x!=='вид')||(U2D[sel]?U2D[sel]:'БП');return D2U[v]||'БП'}
+const EXL={"Награждение":"Награды","Групповые":"Группы"};
+SV["Разминка"]='<g '+S+' stroke-width="1.8"><circle cx="16" cy="5" r="2.6"/><path d="M16 8v10M16 11l-7-5M16 11l7-5M16 18l-7 9M16 18l8 5v4"/></g>';
 const ic=v=>`<svg viewBox="0 0 32 32" aria-hidden="true">${SV[v]||''}</svg>`;
 function vc(g,k){const v=vlist(g)[k];if(!v)return'';const f=doneOf(g)[v];let s='';
  if(g.st&&v!=='вид')s=g.ord.includes(v)?CHK:XX;
@@ -816,7 +824,7 @@ function draw(){
  $('cwhat').innerHTML=ex||!g?'':ln(what(g,U2D[sel]));
  const d=g?doneOf(g):{},o=g?g.ord:[];
  $('aps').innerHTML=A1.map(v=>{const dv=U2D[v];return `<button type="button" class="ap${v==sel?' sel':(!ex&&d[dv]?' done':(!ex&&o.includes(dv)?' ord':''))}" data-v="${v}">${ic(v)}<span>${v}</span></button>`}).join('');
- $('aps2').innerHTML=EX.map(v=>`<button type="button" class="ap${v==sel?' sel':''}" data-v="${v}">${ic(v)}<span>${v}</span></button>`).join('');
+ $('aps2').innerHTML=EX.map(v=>`<button type="button" class="ap${v==sel?' sel':''}" data-v="${v}">${ic(v)}<span>${EXL[v]||v}</span></button>`).join('');
  $('fold').textContent=st.folder;
  const n=st.hist.length,q=Q().length;
  $('cnt').innerHTML=ln('📷 '+n+' · ⏳ '+G.filter(left).length+(q?` · 📤 ${q}`:''));
@@ -931,7 +939,7 @@ function openClock(){
 $('clock').addEventListener('click',()=>{clearInterval(clockT);$('clock').hidden=true});
 
 // ---- голос и кнопка наушника ----
-const VW={"шот":"SHOT","шоп":"SHOT","снято":"SHOT","снял":"SHOT","плюс":"+","минус":"-","обруч":"Обруч","мяч":"Мяч","булав":"Булавы","лент":"Лента","стрічк":"Лента","скакалк":"Скакалка","без предмета":"БП","бэпэ":"БП","награжд":"Награждение","группов":"Групповые","тренер":"Тренеры","отмен":"undo"};
+const VW={"шот":"SHOT","шоп":"SHOT","снято":"SHOT","снял":"SHOT","плюс":"+","минус":"-","обруч":"Обруч","мяч":"Мяч","булав":"Булавы","лент":"Лента","стрічк":"Лента","скакалк":"Скакалка","без предмета":"БП","бэпэ":"БП","награжд":"Награждение","группов":"Групповые","тренер":"Тренеры","размин":"Разминка","отмен":"undo"};
 function say(c){if(c=="SHOT")$('shot').click();else if(c=="+")$('plus').click();else if(c=="-")$('minus').click();else if(c=="undo")$('undo').click();else{sel=c;draw()}}
 let rec=null;
 const voiceOff=m=>{rec=null;$('voice').classList.remove('on');if(m)$('log').textContent=m};
