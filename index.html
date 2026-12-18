@@ -904,7 +904,8 @@ $('shot').addEventListener('click',()=>{
  st.hist.push({id:t.id,cur,sel,dv,folder:st.folder,k:ex?null:key(g),prev:ex?null:(doneOf(g)[dv]||null)});
  if(st.hist.length>400)st.hist.shift();
  $('log').textContent=`${stamp(now).slice(11,19)} · папка ${st.folder} · ${spx?dv:sel}${ex?'':' · '+g.sur+' '+g.name}`;
- if(!ex){(st.done[key(g)]=st.done[key(g)]||{})[dv]=st.folder;cur=Math.min(cur+1,G.length-1)}
+ // 18.12: после SHOT — на следующую зарегистрированную (или награждение/разминку), кому ещё есть что снять; незарегистрированных пропускаем
+ if(!ex){(st.done[key(g)]=st.done[key(g)]||{})[dv]=st.folder;let nx=-1;for(let j=cur+1;j<G.length;j++)if(left(G[j])){nx=j;break}cur=nx>=0?nx:Math.min(cur+1,G.length-1)}
  push(t);
  const f=st.folder;st.folder++;sel=ex?sel:def(G[cur]);draw();toCur();
  const sp=$('shot').querySelector('span');sp.textContent='✓ '+f;$('shot').classList.add('ok');setTimeout(()=>{sp.textContent='SHOT';$('shot').classList.remove('ok')},700);
